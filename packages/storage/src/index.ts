@@ -114,7 +114,7 @@ export class LocalObjectStore implements ObjectStore {
   }
 }
 
-export { S3ObjectStore, type S3StoreConfig } from "./s3";
+export { CALENDAR_TOKEN, S3ObjectStore, type S3StoreConfig, readCalendarFeed } from "./s3";
 export {
   STORAGE_PROVIDERS,
   type StorageConfig,

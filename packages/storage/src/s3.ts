@@ -115,3 +115,37 @@ export class S3ObjectStore implements ObjectStore {
     return new Uint8Array(await response.arrayBuffer());
   }
 }
+
+/** Calendar feeds live under an unguessable folder: cal/<32 hex chars>/euc-confirmed.ics. */
+export const CALENDAR_TOKEN = /^[0-9a-f]{32}$/;
+
+/**
+ * The published calendar feed for one token, or null when there is none.
+ * Read-only and limited to the cal/ folder; the token is the only credential.
+ */
+export async function readCalendarFeed(
+  config: S3StoreConfig,
+  token: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Uint8Array | null> {
+  if (!CALENDAR_TOKEN.test(token)) return null;
+  const client = new AwsClient({
+    accessKeyId: config.accessKeyId,
+    secretAccessKey: config.secretAccessKey,
+    service: "s3",
+    region: config.region,
+  });
+  const base = `${config.endpoint.replace(/\/+$/, "")}/${encodeURIComponent(config.bucket)}`;
+  const response = await fetchImpl(
+    await client.sign(`${base}/cal/${token}/euc-confirmed.ics`, { method: "GET" }),
+  );
+  if (response.status === 404) {
+    await response.body?.cancel();
+    return null;
+  }
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`Object storage could not read the calendar feed (HTTP ${response.status}).`);
+  }
+  return new Uint8Array(await response.arrayBuffer());
+}
