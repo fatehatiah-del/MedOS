@@ -92,3 +92,23 @@ describe("loginPathFor", () => {
     expect(loginPathFor("/today")).toBe("/login");
   });
 });
+
+describe("calendar feed", () => {
+  const token = "0123456789abcdef0123456789abcdef";
+
+  it("is public only for an exact 32-hex token address", () => {
+    expect(isPublicPath(`/api/calendar/${token}`)).toBe(true);
+    expect(isPublicPath(`/api/calendar/${token}.ics`)).toBe(true);
+    for (const path of [
+      "/api/calendar",
+      "/api/calendar/",
+      "/api/calendar/test",
+      `/api/calendar/${token}/extra`,
+      `/api/calendar/${token}x`,
+      `/api/calendar/${token.toUpperCase()}`,
+      "/api/calendar/../resources/1",
+    ]) {
+      expect(isPublicPath(path), path).toBe(false);
+    }
+  });
+});

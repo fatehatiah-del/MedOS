@@ -23,10 +23,15 @@ export const AUTH_COOKIE_PREFIX = "medos";
 
 const PUBLIC_PAGES: readonly string[] = [WELCOME_PATH, LOGIN_PATH, SIGNUP_PATH];
 
+/** The calendar feed for Apple/Google Calendar subscriptions: /api/calendar/<32 hex token>[.ics]. The token is the credential. */
+export const CALENDAR_FEED_TOKEN = /^[0-9a-f]{32}$/;
+const CALENDAR_FEED_PATH = /^\/api\/calendar\/[0-9a-f]{32}(?:\.ics)?$/;
+
 export function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PAGES.includes(pathname)) return true;
   if (pathname.startsWith(WELCOME_ASSETS_PREFIX)) return true;
   if (pathname.startsWith(BRAND_ASSETS_PREFIX)) return true;
+  if (CALENDAR_FEED_PATH.test(pathname)) return true;
   return pathname === AUTH_API_PREFIX || pathname.startsWith(`${AUTH_API_PREFIX}/`);
 }
 
