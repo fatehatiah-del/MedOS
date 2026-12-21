@@ -48,6 +48,9 @@ export function LearnRunner({
   const [pending, startTransition] = useTransition();
   const shownAt = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  // Checking removes the focused button and disables the options, which would leave focus on
+  // the page body, out of reach of the keys below. Focus moves to the feedback instead.
+  const feedback = useRef<HTMLDivElement>(null);
 
   const question = questions[index];
   const result = question ? answered[question.key] : undefined;
@@ -76,6 +79,7 @@ export function LearnRunner({
       }
       setError(null);
       setAnswered((previous) => ({ ...previous, [question.key]: response.value }));
+      window.requestAnimationFrame(() => feedback.current?.focus());
     });
   };
 
@@ -168,13 +172,15 @@ export function LearnRunner({
 
         <div aria-live="polite">
           {result ? (
-            <FeedbackPanel
-              aiConfigured={aiConfigured}
-              question={question}
-              feedback={result.feedback}
-              selected={result.selected}
-              resourceId={resourceId}
-            />
+            <div ref={feedback} tabIndex={-1} className="focus:outline-none">
+              <FeedbackPanel
+                aiConfigured={aiConfigured}
+                question={question}
+                feedback={result.feedback}
+                selected={result.selected}
+                resourceId={resourceId}
+              />
+            </div>
           ) : null}
           {result ? (
             <div className="mt-3">

@@ -2,6 +2,7 @@ import { CHAT_LIMITS } from "@medos/ai";
 import { z } from "zod";
 
 import { getAIProvider } from "@/server/ai";
+import { takeAIQuota } from "@/server/ai-quota";
 import { getCurrentUser } from "@/server/session";
 
 /*
@@ -42,12 +43,20 @@ const plain = (status: number, message: string) =>
 export async function POST(request: Request): Promise<Response> {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return plain(403, "Not allowed.");
-  if (!(await getCurrentUser())) return plain(401, "Sign in to use Ask AI.");
+  const user = await getCurrentUser();
+  if (!user) return plain(401, "Sign in to use Ask AI.");
 
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return plain(400, "This question could not be sent. It may be too long.");
 
   const provider = getAIProvider();
+  // Counted before the provider is called, so a burst of requests cannot slip past the limit.
+  if (provider.configured && !(await takeAIQuota(user.id))) {
+    return plain(
+      429,
+      "You have used today's Ask AI questions. They reset at midnight, Berlin time.",
+    );
+  }
   const result = await provider.streamChat({ ...parsed.data, signal: request.signal });
   if (!result.ok) return plain(result.reason === "not-configured" ? 503 : 502, result.message);
 
