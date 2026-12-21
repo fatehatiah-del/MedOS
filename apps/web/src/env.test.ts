@@ -20,12 +20,19 @@ describe("parseEnv", () => {
     expect(env).toEqual({
       NODE_ENV: "production",
       AI_PROVIDER: "none",
+      AI_DAILY_LIMIT: 50,
       APP_URL: "https://medos.example",
       DEV_FIXTURE_LECTURES: false,
       ELEVENLABS_MODEL: "eleven_v3",
       ELEVENLABS_VOICE_A: "EXAVITQu4vr4xnSDxMaL",
       ELEVENLABS_VOICE_B: "JBFqnCBsd6RMkjVDRZzb",
     });
+  });
+
+  it("limits Ask AI to 50 questions a day unless configured", () => {
+    expect(parseEnv({}).AI_DAILY_LIMIT).toBe(50);
+    expect(parseEnv({ AI_DAILY_LIMIT: "0" }).AI_DAILY_LIMIT).toBe(0);
+    expect(() => parseEnv({ AI_DAILY_LIMIT: "-1" })).toThrowError(/AI_DAILY_LIMIT/);
   });
 
   it("leaves natural podcast voices off without an ElevenLabs key", () => {

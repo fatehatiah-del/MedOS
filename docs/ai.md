@@ -20,6 +20,11 @@ explanation can be read with a screen reader, and pressing it only explains why 
 Settings shows the provider (`AI_PROVIDER`) and the list of features. (`analyzeWeaknesses` is part
 of the interface but has no control yet.)
 
+**Daily limit.** Each account may send `AI_DAILY_LIMIT` Ask AI questions a day (default 50; the
+day is the semester's, Europe/Berlin). Past it, Ask AI answers 429 with a plain message until
+midnight. `0` turns Ask AI off. Counters share the sign-in service's rate-limit table
+(`apps/web/src/server/ai-quota.ts`), so no migration is needed.
+
 ## The interface
 
 `packages/ai/src/provider.ts`:

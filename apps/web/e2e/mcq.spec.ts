@@ -66,6 +66,9 @@ test.describe("MCQ practice", () => {
     await page.keyboard.press("a");
     await page.keyboard.press("Enter");
     await expect(page.getByText("Correct: A.")).toBeVisible();
+    // Enter goes on from the feedback, as the keyboard hint says.
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Question 3 of 6").first()).toBeVisible();
 
     // The session keeps its answers across a reload.
     await page.reload();

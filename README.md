@@ -355,6 +355,7 @@ cp .env.example apps/web/.env.local
 | `MEDOS_EPHEMERAL_DISK`                                                                                       | No            | `false`          | `true` on a serverless host other than Vercel; then PostgreSQL and S3 are required. |
 | `DEV_FIXTURE_LECTURES`                                                                                       | No            | `false`          | `true` adds placeholder weeks and lectures to a new account. Development only.      |
 | `AI_PROVIDER`                                                                                                | No            | `none`           | `none` is the only supported value.                                                 |
+| `AI_DAILY_LIMIT`                                                                                             | No            | `50`             | Ask AI questions per account per day (Berlin time); `0` turns Ask AI off.           |
 
 None of these is exposed to the browser. Real `.env` files are git-ignored; never commit secrets.
 In production the server checks the whole configuration when it starts and refuses to run while
