@@ -288,3 +288,28 @@
     }
   }
 }
+
+/*
+ * Phones zoom the whole page when a field with text smaller than 16px takes
+ * focus (iOS Safari), which pushes the study screen sideways mid-answer. On
+ * touch screens of phone width, text fields use 16px instead. No field in
+ * MedOS is set larger than that, so this only ever raises the size. Unlayered,
+ * so it applies over the size utilities.
+ */
+@media (pointer: coarse) and (max-width: 767.98px) {
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"],
+    [type="file"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"],
+    [type="image"]
+  ),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}

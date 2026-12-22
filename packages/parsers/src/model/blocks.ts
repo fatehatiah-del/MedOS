@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { type Inline, inlinesSchema, plainText } from "./inline";
+import { type Inline, inlinesSchema } from "./inline";
 import { type MediaRef, mediaRefSchema } from "./media";
 
 /*
@@ -165,44 +165,6 @@ export const blockSchema: z.ZodType<Block> = z.lazy(() =>
     z.object({ type: z.literal("missing-image"), reason: z.string() }),
   ]),
 );
-
-/** The plain text of blocks, one line per paragraph, row or item. */
-export function blocksText(blocks: readonly Block[]): string {
-  const lines: string[] = [];
-  const visit = (block: Block) => {
-    switch (block.type) {
-      case "paragraph":
-        lines.push(plainText(block.inlines));
-        break;
-      case "list":
-        for (const item of block.items) {
-          lines.push(`${item.label ? `${item.label} ` : ""}${plainText(item.inlines)}`);
-        }
-        break;
-      case "table":
-        for (const row of block.rows) {
-          lines.push(row.cells.map((cell) => blocksText(cell.blocks)).join(" | "));
-        }
-        break;
-      case "callout":
-        if (block.label) lines.push(block.label);
-        block.blocks.forEach(visit);
-        break;
-      case "flow":
-        lines.push(block.steps.map(plainText).join(" → "));
-        break;
-      case "figure":
-        lines.push(plainText(block.caption));
-        block.notes.forEach(visit);
-        break;
-      case "image":
-      case "missing-image":
-        break;
-    }
-  };
-  blocks.forEach(visit);
-  return lines.filter((line) => line.trim().length > 0).join("\n");
-}
 
 /** Every image referenced by the blocks, in order. */
 export function blocksMedia(blocks: readonly Block[]): MediaRef[] {

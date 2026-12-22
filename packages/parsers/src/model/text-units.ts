@@ -1,5 +1,6 @@
 import type { Block } from "./blocks";
-import { type Inline, plainText } from "./inline";
+import type { Inline } from "./inline";
+import { plainText } from "./plain-text";
 import type { StudyGuideDocument } from "./study-guide";
 
 /*
