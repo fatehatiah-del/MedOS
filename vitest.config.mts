@@ -7,6 +7,25 @@ const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig({
   test: {
+    // `npm run test:coverage`. Measures the TypeScript sources of every
+    // workspace; tests, fixtures, generated files and the Next.js route
+    // files that only re-export framework glue are left out.
+    coverage: {
+      provider: "v8",
+      include: ["apps/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
+      exclude: [
+        "**/*.test.{ts,tsx}",
+        "**/*.d.ts",
+        "**/testing/**",
+        "**/test-support.ts",
+        "**/testing.ts",
+      ],
+      reporter: ["text-summary", "json-summary", "html"],
+      reportsDirectory: "coverage",
+      // A ratchet, set just under the measured totals: CI fails if coverage
+      // drops. Raise these as React component tests are added.
+      thresholds: { statements: 56, branches: 50, functions: 52, lines: 57 },
+    },
     projects: [
       {
         test: {
