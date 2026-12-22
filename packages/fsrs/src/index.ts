@@ -91,7 +91,11 @@ function toCard(schedule: CardSchedule, now: Date): Card {
     reps: schedule.reps,
     lapses: schedule.lapses,
     state: FROM_STATE[schedule.state],
-    last_review: schedule.lastReview ?? undefined,
+    // A last review "after" now (a clock that moved backwards) counts as now:
+    // ts-fsrs rejects a negative elapsed time.
+    last_review: schedule.lastReview
+      ? new Date(Math.min(schedule.lastReview.getTime(), now.getTime()))
+      : undefined,
   };
 }
 
