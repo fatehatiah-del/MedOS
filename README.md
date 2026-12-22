@@ -212,6 +212,7 @@ Run from the repository root.
 | `npm run lint`             | Lint the repository with ESLint.                                                          |
 | `npm run format`           | Format with Prettier (`format:check` verifies only).                                      |
 | `npm run test`             | Run unit and component tests once (`test:watch` to watch).                                |
+| `npm run test:coverage`    | Run the tests with V8 coverage; the report is written to `coverage/`.                     |
 | `npm run test:e2e`         | Build for production, then run the Playwright suite.                                      |
 | `npm run validate`         | Typecheck, lint, format check, migration check, tests, E2E.                               |
 | `npm run auth:secret`      | Print a new random value for `AUTH_SECRET`.                                               |
@@ -231,6 +232,12 @@ Extra arguments are forwarded, for example `npm run dev -- --port 4000`.
   limiting) and check that one user cannot read or change another's data. Run them alone with
   `npx vitest run --project web src/server` and
   `npx vitest run --project database user-scope`.
+- **API route tests** (`src/app/api/**/route.test.ts`) sit beside their handler. They call the
+  real handler with the session and object storage replaced by in-memory fakes, so no network,
+  database or secret is needed.
+- **Continuous integration** (`.github/workflows/ci.yml`) runs typecheck and lint, the tests with
+  coverage, and the production build on every pull request and push to `main`, with no secrets.
+  Coverage totals have a floor in `vitest.config.mts`; CI fails if they drop below it.
 - **End-to-end tests** live in `apps/web/e2e` and run against the production build in a desktop
   and a mobile viewport. Each run starts from an empty scratch database and signs up through the
   real screens; there is no test-only way past authentication. They cover the login boundary,

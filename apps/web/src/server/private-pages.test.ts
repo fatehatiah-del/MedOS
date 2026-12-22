@@ -46,14 +46,28 @@ describe("the private boundary", () => {
     expect(body.slice(0, body.indexOf("\n}"))).toContain("await requireUser()");
   });
 
+  // Calendar apps cannot sign in: the unguessable token in the address is the
+  // credential (see CALENDAR_FEED_TOKEN in auth/routes.ts and the route's own tests).
+  const TOKEN_ADDRESSED = ["api/calendar/[token]/route.ts"];
+
   it("verifies the session in every API route outside /api/auth", () => {
     const handlers = files(path.join(appDir, "api"), "route.ts").filter(
-      (file) => !relative(file).startsWith("api/auth/"),
+      (file) =>
+        !relative(file).startsWith("api/auth/") && !TOKEN_ADDRESSED.includes(relative(file)),
     );
     expect(handlers.length).toBeGreaterThan(0);
     for (const file of handlers) {
       expect(readFileSync(file, "utf8"), relative(file)).toMatch(
         /getOptionalUserScope\(\)|getCurrentUser\(\)|requireUser\(\)/,
+      );
+    }
+  });
+
+  it("lets a token-addressed route through only by validating its token first", () => {
+    for (const name of TOKEN_ADDRESSED) {
+      const source = readFileSync(path.join(appDir, name), "utf8");
+      expect(source, name).toMatch(
+        /if \(!CALENDAR_FEED_TOKEN\.test\(token\)\) return notFound\(\);/,
       );
     }
   });
