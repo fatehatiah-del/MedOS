@@ -3,7 +3,15 @@
 import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, cn } from "@medos/ui";
 import { Flag, Timer } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type KeyboardEvent, useCallback, useEffect, useRef, useState, useTransition } from "react";
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 
 import { finishMcqSession, saveMcqAnswer } from "./actions";
 import { OptionLabel, QuestionStem, optionMark } from "./question";
@@ -63,13 +71,11 @@ export function ExamRunner({
   const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
   const [confirming, setConfirming] = useState(false);
   const [submitting, startSubmit] = useTransition();
-  const [remaining, setRemaining] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const submitted = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
 
   const question = questions[index];
-  const skew = useRef(0);
 
   /** Adds the time spent on the current question since it was shown. */
   const takeTime = useCallback((key: string) => {
@@ -139,23 +145,6 @@ export function ExamRunner({
     });
   }, [answers, flagged, index, questions, router, save, sessionId]);
 
-  // The timer, from the server's clock.
-  useEffect(() => {
-    if (timeLimitSeconds === null) return;
-    skew.current = new Date(serverNow).getTime() - Date.now();
-    const deadline = new Date(startedAt).getTime() + timeLimitSeconds * 1000;
-    const tick = () => {
-      const left = (deadline - (Date.now() + skew.current)) / 1000;
-      setRemaining(left);
-      if (left <= 0) submit();
-      if (Math.round(left) === 300) setAnnouncement("Five minutes left.");
-      if (Math.round(left) === 60) setAnnouncement("One minute left.");
-    };
-    tick();
-    const timer = window.setInterval(tick, 1000);
-    return () => window.clearInterval(timer);
-  }, [serverNow, startedAt, submit, timeLimitSeconds]);
-
   useEffect(() => {
     shownAt.current = performance.now();
   }, [index]);
@@ -206,7 +195,6 @@ export function ExamRunner({
 
   const answeredCount = questions.filter((entry) => answers[entry.key] !== undefined).length;
   const unanswered = questions.length - answeredCount;
-  const low = remaining !== null && remaining <= 60;
 
   return (
     <div onKeyDown={onKeyDown} className="grid gap-6 @min-[56rem]:grid-cols-[minmax(0,1fr)_15rem]">
@@ -227,17 +215,14 @@ export function ExamRunner({
             <span className="text-fg-subtle" aria-live="off">
               {saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "Saved"}
             </span>
-            {remaining !== null ? (
-              <span
-                className={cn(
-                  "flex items-center gap-1.5 rounded-md px-2 py-1 font-semibold tabular-nums",
-                  low ? "bg-danger-soft text-danger" : "bg-subtle text-fg",
-                )}
-              >
-                <Timer aria-hidden="true" className="size-4" />
-                <span className="sr-only">Time left: </span>
-                {clock(remaining)}
-              </span>
+            {timeLimitSeconds !== null ? (
+              <ExamClock
+                startedAt={startedAt}
+                timeLimitSeconds={timeLimitSeconds}
+                serverNow={serverNow}
+                onExpire={submit}
+                onAnnounce={setAnnouncement}
+              />
             ) : (
               <span className="text-fg-subtle">Untimed</span>
             )}
@@ -304,7 +289,7 @@ export function ExamRunner({
             </Button>
           </div>
         </div>
-        <p className="text-[12.5px] text-fg-subtle">
+        <p className="text-[12.5px] text-fg-subtle pointer-coarse:hidden">
           Keys: A–D or 1–4 to choose, F to flag, ← → to move between questions.
         </p>
       </section>
@@ -386,5 +371,59 @@ export function ExamRunner({
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+/**
+ * The countdown, from the server's clock. It ticks every second, so it keeps
+ * its own state: a tick re-renders this badge, not the question and the
+ * navigator around it. At zero it calls `onExpire` (which submits).
+ */
+export function ExamClock({
+  startedAt,
+  timeLimitSeconds,
+  serverNow,
+  onExpire,
+  onAnnounce,
+}: {
+  startedAt: string;
+  timeLimitSeconds: number;
+  serverNow: string;
+  onExpire: () => void;
+  onAnnounce: (message: string) => void;
+}) {
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const expire = useEffectEvent(onExpire);
+  const announce = useEffectEvent(onAnnounce);
+
+  useEffect(() => {
+    const skew = new Date(serverNow).getTime() - Date.now();
+    const deadline = new Date(startedAt).getTime() + timeLimitSeconds * 1000;
+    const tick = () => {
+      const left = (deadline - (Date.now() + skew)) / 1000;
+      setRemaining(left);
+      if (left <= 0) expire();
+      if (Math.round(left) === 300) announce("Five minutes left.");
+      if (Math.round(left) === 60) announce("One minute left.");
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [serverNow, startedAt, timeLimitSeconds]);
+
+  if (remaining === null) return null;
+  const low = remaining <= 60;
+  return (
+    <span
+      role="timer"
+      className={cn(
+        "flex items-center gap-1.5 rounded-md px-2 py-1 font-semibold tabular-nums",
+        low ? "bg-danger-soft text-danger" : "bg-subtle text-fg",
+      )}
+    >
+      <Timer aria-hidden="true" className="size-4" />
+      <span className="sr-only">Time left: </span>
+      {clock(remaining)}
+    </span>
   );
 }

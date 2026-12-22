@@ -47,11 +47,21 @@ export function ReviewRunner({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const shownAt = useRef(0);
+  // Focus follows the session: to the answer when it is shown, to the next card
+  // after a rating, so keyboard and screen reader users never land on the page body.
+  const front = useRef<HTMLParagraphElement>(null);
+  const answer = useRef<HTMLParagraphElement>(null);
+  const doneHeading = useRef<HTMLHeadingElement>(null);
   const card = queue[0];
 
   useEffect(() => {
     shownAt.current = performance.now();
   }, [card?.id, queue.length]);
+
+  const show = () => {
+    setShown(true);
+    window.requestAnimationFrame(() => answer.current?.focus());
+  };
 
   const rate = (rating: ReviewRating) => {
     if (!card || !shown || pending) return;
@@ -70,6 +80,7 @@ export function ReviewRunner({
         const comesBack = new Date(result.value.due).getTime() - Date.now() <= REQUEUE_WITHIN_MS;
         return comesBack ? [...rest, { ...card, intervals: result.value.intervals }] : rest;
       });
+      window.requestAnimationFrame(() => (front.current ?? doneHeading.current)?.focus());
     });
   };
 
@@ -79,7 +90,7 @@ export function ReviewRunner({
       return;
     if (!shown && (event.key === " " || event.key === "Enter")) {
       event.preventDefault();
-      setShown(true);
+      show();
       return;
     }
     const choice = RATINGS[Number(event.key) - 1];
@@ -100,7 +111,12 @@ export function ReviewRunner({
         aria-labelledby="review-done"
         className="space-y-3 rounded-xl border border-border bg-surface p-6"
       >
-        <h2 id="review-done" className="font-display text-[1.3rem] font-semibold text-fg">
+        <h2
+          id="review-done"
+          ref={doneHeading}
+          tabIndex={-1}
+          className="font-display text-[1.3rem] font-semibold text-fg focus:outline-none"
+        >
           {reviewed > 0 ? "Done for now" : "Nothing to review"}
         </h2>
         <p className="text-sm text-fg-muted">
@@ -134,12 +150,25 @@ export function ReviewRunner({
         className="space-y-5 rounded-xl border border-border bg-surface p-6"
       >
         <h2 id="card-front" className="sr-only">
-          Card
+          Card {reviewed + 1} of {reviewed + queue.length}
         </h2>
-        <p className="text-[18px] leading-relaxed whitespace-pre-wrap text-fg">{card.front}</p>
+        <p
+          ref={front}
+          tabIndex={-1}
+          className="text-[18px] leading-relaxed whitespace-pre-wrap text-fg focus:outline-none"
+        >
+          {card.front}
+        </p>
         {shown ? (
-          <div className="space-y-4 border-t border-border pt-4" aria-live="polite">
-            <p className="text-[16px] leading-relaxed whitespace-pre-wrap text-fg">{card.back}</p>
+          <div className="space-y-4 border-t border-border pt-4">
+            <p
+              ref={answer}
+              tabIndex={-1}
+              className="text-[16px] leading-relaxed whitespace-pre-wrap text-fg focus:outline-none"
+            >
+              <span className="sr-only">Answer: </span>
+              {card.back}
+            </p>
             {card.source ? (
               <Link href={card.source.href} className="text-[12.5px] text-accent hover:underline">
                 Open the Study Guide passage
@@ -171,7 +200,7 @@ export function ReviewRunner({
             </div>
           </div>
         ) : (
-          <Button variant="primary" onClick={() => setShown(true)}>
+          <Button variant="primary" onClick={show}>
             Show answer
           </Button>
         )}
@@ -181,7 +210,7 @@ export function ReviewRunner({
           </p>
         ) : null}
       </section>
-      <p className="text-[12.5px] text-fg-subtle">
+      <p className="text-[12.5px] text-fg-subtle pointer-coarse:hidden">
         Keys: Space to show the answer, then 1–4 to rate.
       </p>
     </div>

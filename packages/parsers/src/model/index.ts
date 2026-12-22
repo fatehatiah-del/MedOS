@@ -6,6 +6,7 @@
 export * from "./blocks";
 export * from "./content";
 export * from "./inline";
+export * from "./plain-text";
 export * from "./mcq";
 export * from "./media";
 export * from "./pdf";
