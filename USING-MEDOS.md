@@ -67,8 +67,10 @@ until a provider is configured.
 Everything (.zip)**. The zip holds a `README.txt` explaining each file; the JSON file is the
 complete record, the `csv` folder opens in Excel, `medos-notes.md` is your notes and highlights to
 read, and `flashcards-anki.txt` imports into Anki (File → Import). Each item names the course, week,
-lecture and file it came from. An export is a copy to keep or use elsewhere; it cannot be loaded
-back into MedOS, so for a full restore keep the database backups below.
+lecture and file it came from. Only the flashcards in the JSON file can be loaded back
+(**Settings → Export and backup → Restore flashcards from a JSON backup**, with their schedule and
+review history); everything else is a copy to keep or use elsewhere, so for a full restore keep the
+database backups below. Cards from Anki or a CSV file go in from a deck's page (**Import cards**).
 
 **To make your own backup:** stop MedOS (close the black window), then copy the folder
 `.medos\pgdata` to somewhere safe (for example `.medos\backups\pgdata-my-backup-<date>`, or a USB

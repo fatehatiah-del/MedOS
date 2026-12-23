@@ -38,6 +38,12 @@ export const MAX_CARD_TEXT = 5000;
 /** New cards introduced per course per day, unless the caller chooses otherwise. */
 export const DEFAULT_NEW_PER_DAY = 20;
 
+/** How long after a rating it can still be undone. */
+export const UNDO_WINDOW_MS = 60 * 60_000;
+
+/** Why a rating could not be undone. */
+export type UndoRefusal = "not-found" | "not-latest" | "expired" | "history-mismatch";
+
 export interface DeckSummary {
   deck: FlashcardDeck;
   course: { id: string; slug: string; name: string; shortName: string; colorToken: string | null };
@@ -518,6 +524,83 @@ export function createFlashcardAccess(db: Database, userId: string) {
             })
             .returning();
           return updated && logged ? { card: updated, review: logged } : null;
+        });
+      },
+
+      /**
+       * Takes back the latest rating of a card, as if it had not been given:
+       * the card returns to its schedule before that rating and the review is
+       * removed. Only the card's latest review, within `UNDO_WINDOW_MS` of
+       * being recorded, can be undone. The earlier schedule is rebuilt by
+       * replaying the card's earlier reviews with FSRS (deterministic, no
+       * fuzz) and is used only if replaying the undone rating from it gives
+       * exactly the card as it is now; otherwise nothing changes.
+       */
+      async undo(
+        reviewId: string,
+        options: { now?: Date } = {},
+      ): Promise<{ ok: true; card: Flashcard } | { ok: false; reason: UndoRefusal }> {
+        const now = options.now ?? new Date();
+        if (!isId(reviewId)) return { ok: false, reason: "not-found" };
+        const [target] = await db
+          .select()
+          .from(flashcardReviews)
+          .where(and(eq(flashcardReviews.id, reviewId), eq(flashcardReviews.userId, userId)));
+        if (!target) return { ok: false, reason: "not-found" };
+        const card = await getCard(target.cardId);
+        if (!card) return { ok: false, reason: "not-found" };
+        if (now.getTime() - target.createdAt.getTime() > UNDO_WINDOW_MS) {
+          return { ok: false, reason: "expired" };
+        }
+        const history = await db
+          .select()
+          .from(flashcardReviews)
+          .where(and(eq(flashcardReviews.cardId, card.id), eq(flashcardReviews.userId, userId)))
+          .orderBy(asc(flashcardReviews.reviewedAt), asc(flashcardReviews.createdAt));
+        if (history.at(-1)?.id !== target.id) return { ok: false, reason: "not-latest" };
+
+        let replayed = newSchedule(card.createdAt);
+        for (const earlier of history.slice(0, -1)) {
+          replayed = scheduleReview(replayed, earlier.rating, earlier.reviewedAt);
+        }
+        // The due date before the rating is recorded with it; FSRS does not read it.
+        const before: CardSchedule = { ...replayed, due: target.dueBefore };
+        const again = scheduleReview(before, target.rating, target.reviewedAt);
+        const close = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+        const consistent =
+          before.state === target.stateBefore &&
+          again.state === card.state &&
+          again.due.getTime() === card.due.getTime() &&
+          close(again.stability, card.stability) &&
+          close(again.difficulty, card.difficulty) &&
+          again.reps === card.reps &&
+          again.lapses === card.lapses &&
+          again.scheduledDays === card.scheduledDays &&
+          again.learningSteps === card.learningSteps;
+        if (!consistent) return { ok: false, reason: "history-mismatch" };
+
+        return db.transaction(async (tx) => {
+          const [restored] = await tx
+            .update(flashcards)
+            .set({
+              due: before.due,
+              stability: before.stability,
+              difficulty: before.difficulty,
+              scheduledDays: before.scheduledDays,
+              learningSteps: before.learningSteps,
+              reps: before.reps,
+              lapses: before.lapses,
+              state: before.state,
+              lastReview: before.lastReview,
+            })
+            .where(and(eq(flashcards.id, card.id), liveCard))
+            .returning();
+          await tx
+            .delete(flashcardReviews)
+            .where(and(eq(flashcardReviews.id, target.id), eq(flashcardReviews.userId, userId)));
+          return restored
+            ? { ok: true as const, card: restored }
+            : { ok: false as const, reason: "not-found" as const };
         });
       },
 

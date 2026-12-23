@@ -91,6 +91,33 @@ settings (Anki 2.1.55 or later): tab-separated, HTML fields, the Basic note type
 Scheduling is not carried into Anki (it starts the cards as new); the full FSRS state and review log
 are in the JSON for a future two-way sync.
 
+## Import and restore
+
+Two ways back in, both for flashcards only, both safe to repeat:
+
+- **Anki or CSV into a deck** (deck page → Import cards). Reads Anki's "Notes in Plain Text"
+  (headers, HTML fields, `#deck column`, `#tags column`, `#guid column`) or any tab-, semicolon- or
+  comma-separated file with front and back first, with CSV quoting. HTML becomes plain text;
+  pictures and sounds are reported and left out. Cards start as new (Anki's scheduling is not in
+  the file). A card whose text is already in the deck is left alone; a card whose GUID is a card of
+  that deck (MedOS's own Anki export) updates its text. Limits: 5 MB, 5,000 cards, 5,000 characters
+  a side. Code: `packages/export/src/anki-import.ts`.
+- **JSON backup** (Settings → Export and backup → Restore flashcards). The whole file is checked
+  first, field by field, against version 1 of the format (unknown, missing or mistyped fields, ids
+  repeated, a card without its deck, a review without its card, an answer without its session),
+  with up to 25 problems listed by path. Then decks, cards (with FSRS state) and reviews are
+  restored: a deck goes to the same deck if it is still there, else the lecture's deck (course
+  slug, week, lecture number), else a course deck of the same name. Items keep their ids, so a
+  second run copies nothing, and a card already here is replaced only by a newer one from the
+  backup. Study Guide cards are relinked to the guide by its content hash, or come back as manual
+  cards. A deck whose course is not in MedOS yet is skipped and named. Notes, answers, sessions and
+  the rest stay in the file and are listed as not restored. Code:
+  `apps/web/src/features/import/backup-schema.ts` (validation, loaded in the browser on demand),
+  `packages/database/src/access/flashcard-transfer.ts` (writes, one transaction per batch).
+
+The browser sends both in batches under the 1 MB Server Function limit, and the server checks each
+batch again.
+
 ## Code
 
 | Where                                             | What                                                              |

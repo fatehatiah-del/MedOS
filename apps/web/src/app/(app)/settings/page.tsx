@@ -9,6 +9,7 @@ import { ThemeSetting } from "@/components/theme/theme-setting";
 import { env } from "@/env";
 import { aiConfigured } from "@/server/ai";
 import { SignOutButton } from "@/features/auth/sign-out-button";
+import { BackupRestorePanel } from "@/features/import/backup-restore-panel";
 import { ShortcutsDialog } from "@/features/settings/shortcuts-dialog";
 import { requireUser } from "@/server/session";
 
@@ -218,6 +219,9 @@ export default async function SettingsPage() {
             Every item names the course, week, lecture and file it came from. Your original lecture
             files are not included; they stay in your own folders.
           </p>
+          <div className="mt-6 border-t border-border pt-5">
+            <BackupRestorePanel />
+          </div>
         </SettingsSection>
 
         <SettingsSection

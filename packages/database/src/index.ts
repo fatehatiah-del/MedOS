@@ -85,6 +85,8 @@ export {
   type DeckSummary,
   MAX_CARD_TEXT,
   type ReviewQueue,
+  UNDO_WINDOW_MS,
+  type UndoRefusal,
 } from "./access/flashcards";
 export {
   type HubItem,
@@ -152,3 +154,11 @@ export {
   type SearchResult,
 } from "./access/search";
 export { type ProgressSummary } from "./access/progress";
+export { type StudyAnalytics } from "./access/analytics";
+export {
+  type CardImportInput,
+  type CardImportResult,
+  type CardRestoreResult,
+  type DeckRestoreResult,
+  type ReviewRestoreResult,
+} from "./access/flashcard-transfer";

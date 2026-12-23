@@ -8,8 +8,10 @@ import {
 import { and, asc, eq, like, sql } from "drizzle-orm";
 
 import type { Database } from "../client";
+import { createAnalyticsAccess } from "./analytics";
 import { createCalendarAccess } from "./calendar";
 import { createExportAccess } from "./export";
+import { createFlashcardTransferAccess } from "./flashcard-transfer";
 import { createFlashcardAccess } from "./flashcards";
 import { createMcqAccess } from "./mcq";
 import { createNotebookAccess } from "./notebooks";
@@ -420,6 +422,12 @@ export function createUserScope(db: Database, userId: string) {
 
     /** Statistics and weaknesses, from the user's own recorded activity only. */
     statistics: createStatisticsAccess(db, userId),
+
+    /** Flashcards brought in from an Anki or CSV file, or restored from a MedOS JSON backup. */
+    flashcardTransfer: createFlashcardTransferAccess(db, userId),
+
+    /** Clinical study analytics: review accuracy, mastery by organ system, streak, forecast. */
+    analytics: createAnalyticsAccess(db, userId),
 
     /** Search across courses, lectures, parsed material, flashcards, notes and bookmarks. */
     search: createSearchAccess(db, userId),

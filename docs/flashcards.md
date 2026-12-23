@@ -66,6 +66,22 @@ Owned like every study-data table (`user_id`, composite foreign keys, `ON DELETE
 Reviews are never changed. The data is shaped for Anki export later (Phase 20): plain front and
 back text, with origin and source kept separately.
 
+## Keyboard mode
+
+`/flashcards/<course>/review?mode=keyboard` (the "Keyboard mode" link under a review) runs the same
+session, keyboard first: Space or Enter shows the answer, 1–4 rate, F flags the card, U or Ctrl+Z
+undoes the last rating, ? or H lists the shortcuts and Escape closes the list. Every key has a
+button too. Keys typed into a field, and browser shortcuts, are left alone. Focus moves to the
+answer and then the next card, and each key's effect is announced to screen readers.
+
+- **Undo** (`scope.flashcards.review.undo`): only a card's latest rating, within an hour. The
+  earlier schedule is rebuilt by replaying the card's earlier reviews with FSRS (deterministic) and
+  used only if replaying the undone rating from it gives the card exactly as stored; the review row
+  is then removed, so statistics count it as never given. Otherwise nothing changes and the reason
+  is shown.
+- **Flags** last for the session and are listed at the end, to edit those cards. Keeping them
+  needs a column on `flashcards` and is left for later.
+
 ## Tests
 
 - **Scheduler** (`packages/fsrs`): new cards, ordered intervals, determinism, growth and lapses,
