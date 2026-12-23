@@ -19,6 +19,10 @@ export const MESSAGES = {
   deckName: "Give the deck a name of up to 200 characters.",
   mismatch: "The selected text no longer matches the Study Guide. Reload the page and try again.",
   lecture: "This lecture could not be found.",
+  undoGone: "There is no rating to undo.",
+  undoLater: "This card has been rated since; only its latest rating can be undone.",
+  undoExpired: "Ratings can be undone for one hour.",
+  undoHistory: "This card's history does not allow undoing that rating, so it was kept.",
 } as const;
 
 const text = z.string().max(MAX_CARD_TEXT + 1000);
@@ -37,6 +41,7 @@ const fromGuideInput = z.object({
   front: text,
   back: text,
 });
+const undoInput = z.object({ reviewId: z.uuid() });
 const rateInput = z.object({
   cardId: z.uuid(),
   rating: z.enum(REVIEW_RATINGS),
@@ -172,6 +177,8 @@ export async function rateCard(
     due: string;
     state: string;
     intervals: Record<(typeof REVIEW_RATINGS)[number], string>;
+    /** The rating just recorded, so it can be undone. */
+    reviewId: string;
   }>
 > {
   const parsed = rateInput.safeParse(input);
@@ -185,6 +192,7 @@ export async function rateCard(
   return {
     ok: true,
     value: {
+      reviewId: result.review.id,
       due: card.due.toISOString(),
       state: card.state,
       intervals: ratingIntervals(
@@ -203,4 +211,23 @@ export async function rateCard(
       ),
     },
   };
+}
+
+/** Takes back the card's latest rating; see `review.undo`. */
+export async function undoRating(
+  scope: UserScope,
+  input: unknown,
+  now = new Date(),
+): Promise<ActionResult<{ cardId: string; state: string }>> {
+  const parsed = undoInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: MESSAGES.undoGone };
+  const result = await scope.flashcards.review.undo(parsed.data.reviewId, { now });
+  if (result.ok) return { ok: true, value: { cardId: result.card.id, state: result.card.state } };
+  const error = {
+    "not-found": MESSAGES.undoGone,
+    "not-latest": MESSAGES.undoLater,
+    expired: MESSAGES.undoExpired,
+    "history-mismatch": MESSAGES.undoHistory,
+  }[result.reason];
+  return { ok: false, error };
 }
