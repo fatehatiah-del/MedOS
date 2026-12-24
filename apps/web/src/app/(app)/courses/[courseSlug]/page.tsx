@@ -1,5 +1,5 @@
-import { EmptyState, PageHeader, Progress, Section, Surface, cn } from "@medos/ui";
-import { ArrowRight, CircleCheck, FolderSync } from "lucide-react";
+import { Button, EmptyState, PageHeader, Progress, Section, Surface, cn } from "@medos/ui";
+import { ArrowRight, CircleCheck, FolderSync, Timer } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,6 +19,10 @@ import {
 } from "@/features/courses/progress";
 import { availableCategoryLabels } from "@/features/lectures/categories";
 import { getWorkspace } from "@/server/workspace";
+
+/** Whether any lecture of the course has an MCQ quiz, for the exam simulation. */
+const outlineHasMcq = (weeks: { lectures: { resourceKinds: readonly string[] }[] }[]) =>
+  weeks.some((week) => week.lectures.some((lecture) => lecture.resourceKinds.includes("mcq")));
 
 interface CoursePageProps {
   params: Promise<{ courseSlug: string }>;
@@ -61,6 +65,16 @@ export default async function CoursePage({ params }: CoursePageProps) {
             </span>
           }
           title={course.name}
+          actions={
+            outlineHasMcq(weeks) ? (
+              <Button asChild variant="secondary">
+                <Link href={`/courses/${course.slug}/exam`}>
+                  <Timer aria-hidden="true" />
+                  Exam simulation
+                </Link>
+              </Button>
+            ) : null
+          }
         />
       </div>
 

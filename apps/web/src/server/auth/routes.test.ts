@@ -13,6 +13,15 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/api/auth/callback/google")).toBe(true);
   });
 
+  it("allows the offline-app files, which hold no study content", () => {
+    expect(isPublicPath("/manifest.webmanifest")).toBe(true);
+    expect(isPublicPath("/sw.js")).toBe(true);
+    expect(isPublicPath("/offline.html")).toBe(true);
+    expect(isPublicPath("/sw.js/extra")).toBe(false);
+    expect(isPublicPath("/offline")).toBe(false);
+    expect(isPublicPath("/api/study-decks/pharmacology")).toBe(false);
+  });
+
   it("treats every workspace and data route as private", () => {
     for (const path of [
       "/today",
