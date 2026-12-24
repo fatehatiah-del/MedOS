@@ -20,6 +20,7 @@ import {
   resources,
   weeks,
 } from "../schema";
+import { desiredRetentionOf } from "./flashcard-settings";
 
 /*
  * Flashcards at the trusted boundary. Decks belong to one course; a review
@@ -474,16 +475,20 @@ export function createFlashcardAccess(db: Database, userId: string) {
         return { cards: [...due, ...fresh], due: due.length, newAvailable, newIntroducedToday };
       },
 
-      /** Rates a card: reschedules it with FSRS and records the review. */
+      /**
+       * Rates a card: reschedules it with FSRS for the user's desired
+       * retention and records the review.
+       */
       async rate(
         cardId: string,
         rating: ReviewRating,
         options: { now?: Date; durationMs?: number } = {},
-      ): Promise<{ card: Flashcard; review: FlashcardReview } | null> {
+      ): Promise<{ card: Flashcard; review: FlashcardReview; desiredRetention: number } | null> {
         const now = options.now ?? new Date();
         const card = await getCard(cardId);
         if (!card) return null;
-        const next = scheduleReview(scheduleOf(card), rating, now);
+        const desiredRetention = await desiredRetentionOf(db, userId);
+        const next = scheduleReview(scheduleOf(card), rating, now, { desiredRetention });
         return db.transaction(async (tx) => {
           const [updated] = await tx
             .update(flashcards)
@@ -517,7 +522,7 @@ export function createFlashcardAccess(db: Database, userId: string) {
               scheduledDaysAfter: next.scheduledDays,
             })
             .returning();
-          return updated && logged ? { card: updated, review: logged } : null;
+          return updated && logged ? { card: updated, review: logged, desiredRetention } : null;
         });
       },
 

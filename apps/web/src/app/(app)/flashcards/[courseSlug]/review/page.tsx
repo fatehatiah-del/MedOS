@@ -45,7 +45,10 @@ export default async function ReviewPage({ params, searchParams }: ReviewPagePro
     dayStart: startOfDay(now),
   });
   if (!queue) notFound();
-  const hrefs = await sourceHrefs(scope, course.slug, queue.cards);
+  const [hrefs, { desiredRetention }] = await Promise.all([
+    sourceHrefs(scope, course.slug, queue.cards),
+    scope.flashcardSettings.get(),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -65,7 +68,9 @@ export default async function ReviewPage({ params, searchParams }: ReviewPagePro
         />
       </div>
       <ReviewRunner
-        cards={queue.cards.map((card) => toReviewCard(card, now, hrefs.get(card.id)))}
+        cards={queue.cards.map((card) =>
+          toReviewCard(card, now, hrefs.get(card.id), desiredRetention),
+        )}
         doneHref={flashcardsHref}
       />
     </div>

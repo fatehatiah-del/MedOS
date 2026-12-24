@@ -127,6 +127,13 @@
       "when": 1793706225824,
       "tag": "0017_notebook_images",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798110730929,
+      "tag": "0018_flashcard_settings",
+      "breakpoints": true
     }
   ]
 }

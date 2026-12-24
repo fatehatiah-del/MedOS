@@ -1,3 +1,4 @@
+import { DEFAULT_RETENTION, normaliseRetention } from "./memory";
 import {
   type Card,
   type Grade,
@@ -24,8 +25,13 @@ export type ReviewRating = (typeof REVIEW_RATINGS)[number];
 export const CARD_STATES = ["new", "learning", "review", "relearning"] as const;
 export type CardState = (typeof CARD_STATES)[number];
 
-/** Desired retention: the chance of recalling a card when it falls due. */
-export const DESIRED_RETENTION = 0.9;
+/** Desired retention by default: the chance of recalling a card when it falls due. */
+export const DESIRED_RETENTION = DEFAULT_RETENTION;
+
+/** How to schedule: the user's desired retention, when they chose one. */
+export interface ScheduleOptions {
+  desiredRetention?: number | null;
+}
 
 /** Everything FSRS needs to know about a card, as MedOS stores it. */
 export interface CardSchedule {
@@ -40,9 +46,18 @@ export interface CardSchedule {
   lastReview: Date | null;
 }
 
-const scheduler = fsrs(
-  generatorParameters({ request_retention: DESIRED_RETENTION, enable_fuzz: false }),
-);
+// One scheduler per desired retention (whole percent, so at most 28 of them).
+const schedulers = new Map<number, ReturnType<typeof fsrs>>();
+function schedulerFor(options: ScheduleOptions = {}): ReturnType<typeof fsrs> {
+  const retention = normaliseRetention(options.desiredRetention);
+  let found = schedulers.get(retention);
+  if (!found) {
+    found = fsrs(generatorParameters({ request_retention: retention, enable_fuzz: false }));
+    schedulers.set(retention, found);
+  }
+  return found;
+}
+const scheduler = schedulerFor();
 
 const TO_STATE: Record<State, CardState> = {
   [State.New]: "new",
@@ -100,14 +115,23 @@ export function newSchedule(now: Date): CardSchedule {
   return fromCard(createEmptyCard(now));
 }
 
-/** The schedule after rating a card at `now`. */
-export function review(schedule: CardSchedule, rating: ReviewRating, now: Date): CardSchedule {
-  return fromCard(scheduler.next(toCard(schedule, now), now, FROM_RATING[rating]).card);
+/** The schedule after rating a card at `now`, for the desired retention (90 % by default). */
+export function review(
+  schedule: CardSchedule,
+  rating: ReviewRating,
+  now: Date,
+  options: ScheduleOptions = {},
+): CardSchedule {
+  return fromCard(schedulerFor(options).next(toCard(schedule, now), now, FROM_RATING[rating]).card);
 }
 
 /** When the card would next be due for each rating, to show on the rating buttons. */
-export function previewDue(schedule: CardSchedule, now: Date): Record<ReviewRating, Date> {
-  const options = scheduler.repeat(toCard(schedule, now), now);
+export function previewDue(
+  schedule: CardSchedule,
+  now: Date,
+  scheduleOptions: ScheduleOptions = {},
+): Record<ReviewRating, Date> {
+  const options = schedulerFor(scheduleOptions).repeat(toCard(schedule, now), now);
   return {
     again: options[Rating.Again].card.due,
     hard: options[Rating.Hard].card.due,
@@ -138,3 +162,6 @@ export function intervalLabel(from: Date, to: Date): string {
   if (months < 12) return `${months} mo`;
   return `${Math.round((days / 365) * 10) / 10} y`;
 }
+
+export * from "./forecast";
+export * from "./memory";
