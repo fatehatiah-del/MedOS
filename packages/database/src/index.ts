@@ -94,6 +94,15 @@ export {
   type QuestionReviewView,
   type QuestionSource,
 } from "./access/review";
+export { type FlashcardPreferences } from "./access/flashcard-settings";
+export {
+  FORECAST_DAYS,
+  type SmartQueueEntry,
+  type SmartStudyCourse,
+  type SmartStudyOverview,
+  forecastDayStarts,
+} from "./access/smart-study";
+export { CATALOGUE_TEXT_LIMIT, type CatalogueItem } from "./access/study-catalog";
 export {
   type StartTimerInput,
   type StartTimerResult,

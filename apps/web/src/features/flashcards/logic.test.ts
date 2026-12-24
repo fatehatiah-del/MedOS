@@ -25,6 +25,7 @@ import {
   deleteCard,
   openLectureDeck,
   rateCard,
+  ratingIntervals,
   startOfDay,
   updateCard,
 } from "./logic";
@@ -249,5 +250,28 @@ describe("flashcard actions", () => {
       .from(lectureProgress)
       .where(eq(lectureProgress.lectureId, a.lecture.id));
     expect(rows.every((row) => row.completedAt === null)).toBe(true);
+  });
+});
+
+describe("rating intervals and the desired retention", () => {
+  it("show the default target's intervals unless the user chose another", () => {
+    const now = new Date("2026-10-05T09:00:00Z");
+    const card = {
+      due: now,
+      stability: 30,
+      difficulty: 5,
+      scheduledDays: 30,
+      learningSteps: 0,
+      reps: 5,
+      lapses: 0,
+      state: "review" as const,
+      lastReview: new Date(now.getTime() - 30 * 86_400_000),
+    };
+    expect(ratingIntervals(card, now)).toEqual(
+      ratingIntervals(card, now, { desiredRetention: 0.9 }),
+    );
+    expect(ratingIntervals(card, now, { desiredRetention: 0.8 }).good).not.toBe(
+      ratingIntervals(card, now).good,
+    );
   });
 });
