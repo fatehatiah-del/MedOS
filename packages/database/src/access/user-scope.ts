@@ -19,6 +19,7 @@ import { createOriginalLectureAccess } from "./original-lectures";
 import { createQuestionBankAccess } from "./question-bank";
 import { createReviewAccess } from "./review";
 import { createSearchAccess } from "./search";
+import { createReadinessAccess } from "./readiness";
 import { createStatisticsAccess } from "./statistics";
 import { createStudyGuideAccess } from "./study-guides";
 import { createStudySessionAccess } from "./study-sessions";
@@ -420,6 +421,9 @@ export function createUserScope(db: Database, userId: string) {
 
     /** Statistics and weaknesses, from the user's own recorded activity only. */
     statistics: createStatisticsAccess(db, userId),
+
+    /** The readiness dashboard's counts and study events, from the user's own activity only. */
+    readiness: createReadinessAccess(db, userId),
 
     /** Search across courses, lectures, parsed material, flashcards, notes and bookmarks. */
     search: createSearchAccess(db, userId),

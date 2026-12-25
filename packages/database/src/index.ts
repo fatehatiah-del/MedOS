@@ -145,6 +145,7 @@ export {
   type TopicRow,
   type WeeklyStudy,
 } from "./access/statistics";
+export { type ReadinessCourse, type ReadinessData, type ReadinessEvent } from "./access/readiness";
 export {
   MAX_QUERY_LENGTH,
   SEARCH_KINDS,
