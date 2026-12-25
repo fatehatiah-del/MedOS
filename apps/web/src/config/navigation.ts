@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   ChartNoAxesColumn,
+  ClipboardCheck,
   Headphones,
   Layers,
   LibraryBig,
@@ -32,6 +33,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   { href: "/podcasts", label: "Podcasts", icon: Headphones },
   { href: "/search", label: "Search", icon: Search },
   { href: "/statistics", label: "Statistics", icon: ChartNoAxesColumn },
+  { href: "/cases", label: "Clinical Cases", icon: ClipboardCheck },
 ];
 
 export const SETTINGS_NAV: NavItem = { href: "/settings", label: "Settings", icon: Settings };

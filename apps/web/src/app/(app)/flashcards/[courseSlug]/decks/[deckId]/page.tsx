@@ -9,6 +9,7 @@ import { lectureHref } from "@/features/courses/progress";
 import { AddCard, CardList } from "@/features/flashcards/deck-manager";
 import {
   courseBySlug,
+  deckHref,
   flashcardsHref,
   reviewHref,
   sourceHrefs,
@@ -59,14 +60,22 @@ export default async function DeckPage({ params }: DeckPageProps) {
           title={deck.deck.name}
           description={`${deck.total} cards · ${deck.due} due · ${deck.fresh} new`}
           actions={
-            deck.total > 0 ? (
+            <div className="flex flex-wrap gap-2">
               <Link
-                href={reviewHref(course.slug, deck.deck.id)}
-                className="inline-flex h-9 items-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-fg hover:bg-accent-hover"
+                href={`${deckHref(course.slug, deck.deck.id)}/snapshots`}
+                className="inline-flex h-9 items-center rounded-lg border border-border bg-surface px-4 text-sm font-medium text-fg hover:bg-subtle"
               >
-                Review this deck
+                Snapshots
               </Link>
-            ) : null
+              {deck.total > 0 ? (
+                <Link
+                  href={reviewHref(course.slug, deck.deck.id)}
+                  className="inline-flex h-9 items-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-fg hover:bg-accent-hover"
+                >
+                  Review this deck
+                </Link>
+              ) : null}
+            </div>
           }
         />
         {deck.lecture ? (
