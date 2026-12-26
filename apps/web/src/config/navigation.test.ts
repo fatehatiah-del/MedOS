@@ -20,6 +20,7 @@ describe("navigation", () => {
       "Question Bank",
       "Flashcards",
       "Notebooks",
+      "Clinical Reasoning",
       "Podcasts",
       "Search",
       "Statistics",
