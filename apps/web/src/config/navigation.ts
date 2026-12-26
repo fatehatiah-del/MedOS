@@ -1,4 +1,6 @@
 import {
+  Calculator,
+  CalendarClock,
   CalendarDays,
   ChartNoAxesColumn,
   Headphones,
@@ -25,6 +27,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   { href: "/courses", label: "Courses", icon: LibraryBig },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/study-plan", label: "Study Plan", icon: ListChecks },
+  { href: "/exam-countdown", label: "Exam Countdown", icon: CalendarClock },
   { href: "/review", label: "Review", icon: RotateCcw },
   { href: "/question-bank", label: "Question Bank", icon: MessageCircleQuestionMark },
   { href: "/flashcards", label: "Flashcards", icon: Layers },
@@ -32,6 +35,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   { href: "/podcasts", label: "Podcasts", icon: Headphones },
   { href: "/search", label: "Search", icon: Search },
   { href: "/statistics", label: "Statistics", icon: ChartNoAxesColumn },
+  { href: "/calculators", label: "Calculators", icon: Calculator },
 ];
 
 export const SETTINGS_NAV: NavItem = { href: "/settings", label: "Settings", icon: Settings };
