@@ -48,9 +48,9 @@ export function LearnRunner({
   const [pending, startTransition] = useTransition();
   const shownAt = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
-  // Checking removes the focused button and disables the options, which would leave focus on
-  // the page body, out of reach of the keys below. Focus moves to the feedback instead.
-  const feedback = useRef<HTMLDivElement>(null);
+  // Checking disables the options, which would drop focus on the page body, so
+  // focus moves to the feedback: it is read out, and Enter goes on from there.
+  const feedbackRegion = useRef<HTMLDivElement>(null);
 
   const question = questions[index];
   const result = question ? answered[question.key] : undefined;
@@ -79,7 +79,7 @@ export function LearnRunner({
       }
       setError(null);
       setAnswered((previous) => ({ ...previous, [question.key]: response.value }));
-      window.requestAnimationFrame(() => feedback.current?.focus());
+      window.requestAnimationFrame(() => feedbackRegion.current?.focus());
     });
   };
 
@@ -170,17 +170,15 @@ export function LearnRunner({
           })}
         </fieldset>
 
-        <div aria-live="polite">
+        <div ref={feedbackRegion} tabIndex={-1} className="focus:outline-none">
           {result ? (
-            <div ref={feedback} tabIndex={-1} className="focus:outline-none">
-              <FeedbackPanel
-                aiConfigured={aiConfigured}
-                question={question}
-                feedback={result.feedback}
-                selected={result.selected}
-                resourceId={resourceId}
-              />
-            </div>
+            <FeedbackPanel
+              aiConfigured={aiConfigured}
+              question={question}
+              feedback={result.feedback}
+              selected={result.selected}
+              resourceId={resourceId}
+            />
           ) : null}
           {result ? (
             <div className="mt-3">
@@ -231,7 +229,7 @@ export function LearnRunner({
           </div>
         </div>
       </section>
-      <p className="text-[12.5px] text-fg-subtle">
+      <p className="text-[12.5px] text-fg-subtle pointer-coarse:hidden">
         Keys: A–D or 1–4 to choose, Enter to check and to go on.
       </p>
     </div>

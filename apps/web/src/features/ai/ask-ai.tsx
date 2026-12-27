@@ -5,6 +5,8 @@ import { cn } from "@medos/ui";
 import { ArrowUp, Check, Copy, RotateCcw, Sparkles, Square, TextQuote, X } from "lucide-react";
 import {
   type KeyboardEvent,
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useRef,
@@ -12,8 +14,6 @@ import {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 
 /*
  * Ask AI: a button in the top bar of every page that opens a conversation
@@ -28,6 +28,10 @@ const MAIN_ID = "main-content";
 const PANEL_ID = "ask-ai-panel";
 const STORE_KEY = "medos:ask-ai";
 export const ASK_AI_SHORTCUT = "Alt+Q";
+
+// The Markdown renderer is fetched when the panel first opens, not with every page.
+const loadMarkdown = () => import("./ai-markdown");
+const AIMarkdown = lazy(() => loadMarkdown().then((module) => ({ default: module.AIMarkdown })));
 
 const SUGGESTIONS = [
   "Explain this page simply",
@@ -132,8 +136,10 @@ export function AskAI({
   // Focus moves into the panel when it opens, and back to the button only when it closes.
   const wasOpen = useRef(false);
   useEffect(() => {
-    if (open) window.setTimeout(() => input.current?.focus(), 30);
-    else if (wasOpen.current) button.current?.focus({ preventScroll: true });
+    if (open) {
+      window.setTimeout(() => input.current?.focus(), 30);
+      void loadMarkdown();
+    } else if (wasOpen.current) button.current?.focus({ preventScroll: true });
     wasOpen.current = open;
   }, [open]);
 
@@ -446,23 +452,10 @@ function TurnView({ turn, streaming }: { turn: Turn; streaming: boolean }) {
       </p>
       {turn.content ? (
         <div className="nb-prose ai-answer">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              a: ({ href, children }) => (
-                <a href={href} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </a>
-              ),
-              table: ({ children }) => (
-                <div className="tableWrapper">
-                  <table>{children}</table>
-                </div>
-              ),
-            }}
-          >
-            {turn.content}
-          </ReactMarkdown>
+          {/* Until the renderer arrives, the answer shows as plain text. */}
+          <Suspense fallback={<p className="whitespace-pre-wrap">{turn.content}</p>}>
+            <AIMarkdown content={turn.content} />
+          </Suspense>
         </div>
       ) : (
         <p className="flex items-center gap-1 text-[13px] text-fg-subtle" role="status">

@@ -49,6 +49,8 @@ const en = {
 
   // Flashcard review
   "review.card": "Card",
+  "review.cardPosition": "Card {position} of {total}",
+  "review.answerPrefix": "Answer:",
   "review.showAnswer": "Show answer",
   "review.openSource": "Open the Study Guide passage",
   "review.progressLabel": "Cards reviewed this session",
@@ -183,6 +185,8 @@ const de: Messages = {
   "rating.group": "Wie gut hast du dich erinnert?",
 
   "review.card": "Karte",
+  "review.cardPosition": "Karte {position} von {total}",
+  "review.answerPrefix": "Antwort:",
   "review.showAnswer": "Antwort zeigen",
   "review.openSource": "Stelle im Study Guide öffnen",
   "review.progressLabel": "In dieser Sitzung wiederholte Karten",
