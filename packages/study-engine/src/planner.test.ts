@@ -214,3 +214,59 @@ describe("fitToDay", () => {
     expect(plan.map((item) => item.key)).toEqual(["flashcards:patho"]);
   });
 });
+
+describe("weak active recall", () => {
+  const bank = (resourceId: string, courseId: string, count: number) => ({
+    courseId,
+    lectureId: `lecture-${resourceId}`,
+    resourceId,
+    count,
+  });
+  const recall = (weakRecall: PlannerSignals["weakRecall"]) =>
+    candidates({ ...empty, weakRecall }).filter((item) => item.activity === "question-bank");
+
+  it("plans the Question Bank with most weak items in each course, and explains why", () => {
+    const items = recall([
+      bank("qb-a", "pharma", 2),
+      bank("qb-b", "pharma", 5),
+      bank("qb-c", "patho", 1),
+    ]);
+    expect(items.map((item) => item.key).sort()).toEqual([
+      "question-bank:qb-b",
+      "question-bank:qb-c",
+    ]);
+    const pharma = items.find((item) => item.courseId === "pharma")!;
+    expect(pharma).toMatchObject({
+      title: "Pharmacology active recall",
+      lectureId: "lecture-qb-b",
+      resourceId: "qb-b",
+      minutes: 15,
+      reasons: ["5 questions last rated Again or Hard"],
+      score: PLANNER_WEIGHTS.weakRecallBase + 5 * PLANNER_WEIGHTS.weakRecallPerItem,
+    });
+    expect(items.find((item) => item.courseId === "patho")?.reasons).toEqual([
+      "1 question last rated Again or Hard",
+    ]);
+  });
+
+  it("breaks ties by resource id, so the same signals always give the same plan", () => {
+    const forward = recall([bank("qb-z", "pharma", 3), bank("qb-m", "pharma", 3)]);
+    const backward = recall([bank("qb-m", "pharma", 3), bank("qb-z", "pharma", 3)]);
+    expect(forward.map((item) => item.key)).toEqual(["question-bank:qb-m"]);
+    expect(backward).toEqual(forward);
+  });
+
+  it("caps the score at the item cap and ignores banks with nothing weak", () => {
+    const [capped] = recall([bank("qb-a", "pharma", 400)]);
+    expect(capped?.score).toBe(
+      PLANNER_WEIGHTS.weakRecallBase +
+        PLANNER_WEIGHTS.weakRecallItemCap * PLANNER_WEIGHTS.weakRecallPerItem,
+    );
+    expect(capped?.reasons).toEqual(["400 questions last rated Again or Hard"]);
+    expect(recall([bank("qb-a", "pharma", 0), bank("qb-b", "patho", -1)])).toEqual([]);
+  });
+
+  it("leaves out banks of courses that are not in this semester's plan", () => {
+    expect(recall([bank("qb-a", "gone", 2)])).toEqual([]);
+  });
+});
