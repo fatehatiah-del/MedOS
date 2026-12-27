@@ -23,6 +23,11 @@ const envSchema = z.object({
   /** The service's OpenAI-compatible address, for AI_PROVIDER=openai-compatible. */
   AI_BASE_URL: z.url().optional(),
   /**
+   * Ask AI questions each account may send per day (the semester's time zone), so an open
+   * sign-up cannot spend the key without bound. 0 turns Ask AI off for every account.
+   */
+  AI_DAILY_LIMIT: z.coerce.number().int().nonnegative().default(50),
+  /**
    * Natural voices for lecture podcasts (optional). With an ElevenLabs key, episodes are voiced
    * as a two-host conversation by ElevenLabs; without one, the browser's own voices read them.
    */

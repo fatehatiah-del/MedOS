@@ -89,8 +89,8 @@ export function OptionLabel({
         aria-hidden="true"
         className={cn(
           "flex size-7 shrink-0 items-center justify-center rounded-full border text-[13px] font-semibold",
-          mark === "correct" && "border-success bg-success text-white",
-          mark === "chosen-wrong" && "border-danger bg-danger text-white",
+          mark === "correct" && "border-success bg-success text-white dark:text-canvas",
+          mark === "chosen-wrong" && "border-danger bg-danger text-white dark:text-canvas",
           mark === "chosen" && "border-accent bg-accent text-accent-fg",
           mark === "none" && "border-border-strong text-fg-muted",
         )}
