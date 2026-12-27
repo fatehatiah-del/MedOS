@@ -23,6 +23,7 @@ describe("navigation", () => {
       "Podcasts",
       "Search",
       "Statistics",
+      "Clinical Cases",
     ]);
   });
 
