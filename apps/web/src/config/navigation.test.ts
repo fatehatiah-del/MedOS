@@ -22,6 +22,7 @@ describe("navigation", () => {
       "Notebooks",
       "Clinical Reasoning",
       "Podcasts",
+      "Pattern Practice",
       "Search",
       "Statistics",
       "Clinical Cases",
