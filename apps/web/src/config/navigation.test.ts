@@ -16,6 +16,7 @@ describe("navigation", () => {
       "Courses",
       "Calendar",
       "Study Plan",
+      "Exam Countdown",
       "Review",
       "Question Bank",
       "Flashcards",
@@ -27,6 +28,7 @@ describe("navigation", () => {
       "Search",
       "Statistics",
       "Readiness",
+      "Calculators",
       "Clinical Cases",
     ]);
   });
