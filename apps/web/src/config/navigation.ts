@@ -15,6 +15,7 @@ import {
   Settings,
   Stethoscope,
   Sun,
+  Target,
 } from "lucide-react";
 
 export interface NavItem {
@@ -31,6 +32,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   { href: "/review", label: "Review", icon: RotateCcw },
   { href: "/question-bank", label: "Question Bank", icon: MessageCircleQuestionMark },
   { href: "/flashcards", label: "Flashcards", icon: Layers },
+  { href: "/smart-study", label: "Smart Study", icon: Target },
   { href: "/notebooks", label: "Notebooks", icon: NotebookPen },
   { href: "/clinical-reasoning", label: "Clinical Reasoning", icon: Stethoscope },
   { href: "/podcasts", label: "Podcasts", icon: Headphones },
