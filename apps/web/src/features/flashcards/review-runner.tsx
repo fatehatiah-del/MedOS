@@ -5,6 +5,9 @@ import { Button, Progress, cn } from "@medos/ui";
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
 
+import { pluralKey } from "@/i18n/catalog";
+import { useT } from "@/i18n/locale";
+
 import { rateFlashcard } from "./actions";
 
 /*
@@ -25,11 +28,11 @@ export interface ReviewCard {
 /** Cards due again within this many minutes come back in the same session. */
 const REQUEUE_WITHIN_MS = 20 * 60_000;
 
-const RATINGS: { rating: ReviewRating; label: string; tone: string }[] = [
-  { rating: "again", label: "Again", tone: "border-danger/40" },
-  { rating: "hard", label: "Hard", tone: "border-warning/40" },
-  { rating: "good", label: "Good", tone: "border-accent/40" },
-  { rating: "easy", label: "Easy", tone: "border-success/40" },
+const RATINGS: { rating: ReviewRating; tone: string }[] = [
+  { rating: "again", tone: "border-danger/40" },
+  { rating: "hard", tone: "border-warning/40" },
+  { rating: "good", tone: "border-accent/40" },
+  { rating: "easy", tone: "border-success/40" },
 ];
 
 const elapsedSince = (start: number) => performance.now() - start;
@@ -41,6 +44,7 @@ export function ReviewRunner({
   cards: readonly ReviewCard[];
   doneHref: string;
 }) {
+  const t = useT();
   const [queue, setQueue] = useState<ReviewCard[]>([...initial]);
   const [shown, setShown] = useState(false);
   const [reviewed, setReviewed] = useState(0);
@@ -101,15 +105,15 @@ export function ReviewRunner({
         className="space-y-3 rounded-xl border border-border bg-surface p-6"
       >
         <h2 id="review-done" className="font-display text-[1.3rem] font-semibold text-fg">
-          {reviewed > 0 ? "Done for now" : "Nothing to review"}
+          {reviewed > 0 ? t("review.doneTitle") : t("review.emptyTitle")}
         </h2>
         <p className="text-sm text-fg-muted">
           {reviewed > 0
-            ? `You reviewed ${reviewed} ${reviewed === 1 ? "card" : "cards"}. The rest come back when they are due.`
-            : "No cards are due and no new cards remain for today."}
+            ? t(pluralKey("review.doneBody", reviewed), { count: reviewed })
+            : t("review.emptyBody")}
         </p>
         <Link href={doneHref} className="text-sm font-medium text-accent hover:underline">
-          Back to decks
+          {t("review.back")}
         </Link>
       </section>
     );
@@ -121,11 +125,11 @@ export function ReviewRunner({
         <Progress
           value={reviewed}
           max={reviewed + queue.length}
-          label="Cards reviewed this session"
-          valueText={`${reviewed} reviewed, ${queue.length} to go`}
+          label={t("review.progressLabel")}
+          valueText={t("review.progressValue", { reviewed, remaining: queue.length })}
         />
         <p className="text-[13px] text-fg-muted">
-          {reviewed} reviewed · {queue.length} to go
+          {t("review.progress", { reviewed, remaining: queue.length })}
         </p>
       </div>
 
@@ -134,7 +138,7 @@ export function ReviewRunner({
         className="space-y-5 rounded-xl border border-border bg-surface p-6"
       >
         <h2 id="card-front" className="sr-only">
-          Card
+          {t("review.card")}
         </h2>
         <p className="text-[18px] leading-relaxed whitespace-pre-wrap text-fg">{card.front}</p>
         {shown ? (
@@ -142,15 +146,15 @@ export function ReviewRunner({
             <p className="text-[16px] leading-relaxed whitespace-pre-wrap text-fg">{card.back}</p>
             {card.source ? (
               <Link href={card.source.href} className="text-[12.5px] text-accent hover:underline">
-                Open the Study Guide passage
+                {t("review.openSource")}
               </Link>
             ) : null}
             <div
               role="group"
-              aria-label="Rate your recall"
+              aria-label={t("rating.group")}
               className="grid grid-cols-2 gap-2 @xl:grid-cols-4"
             >
-              {RATINGS.map(({ rating, label, tone }, position) => (
+              {RATINGS.map(({ rating, tone }, position) => (
                 <button
                   key={rating}
                   type="button"
@@ -163,7 +167,8 @@ export function ReviewRunner({
                   )}
                 >
                   <span className="text-[14.5px] font-semibold text-fg">
-                    {label} <span className="font-normal text-fg-subtle">· {position + 1}</span>
+                    {t(`rating.${rating}`)}{" "}
+                    <span className="font-normal text-fg-subtle">· {position + 1}</span>
                   </span>
                   <span className="text-[12px] text-fg-muted">{card.intervals[rating]}</span>
                 </button>
@@ -172,7 +177,7 @@ export function ReviewRunner({
           </div>
         ) : (
           <Button variant="primary" onClick={() => setShown(true)}>
-            Show answer
+            {t("review.showAnswer")}
           </Button>
         )}
         {error ? (
@@ -181,9 +186,7 @@ export function ReviewRunner({
           </p>
         ) : null}
       </section>
-      <p className="text-[12.5px] text-fg-subtle">
-        Keys: Space to show the answer, then 1–4 to rate.
-      </p>
+      <p className="text-[12.5px] text-fg-subtle">{t("review.keys")}</p>
     </div>
   );
 }

@@ -13,6 +13,8 @@ import {
   activeHref,
   courseHref,
 } from "@/config/navigation";
+import { LanguageToggle } from "@/i18n/language-toggle";
+import { navLabel, useT } from "@/i18n/locale";
 
 interface NavLinkProps {
   href: string;
@@ -53,7 +55,7 @@ export interface SidebarNavProps {
   collapsed?: boolean;
   /** Called after a link is activated, e.g. to close the mobile drawer. */
   onNavigate?: () => void;
-  /** Accessible name; must be unique when several navigations are rendered. */
+  /** Accessible name; must be unique when several navigations are rendered. Defaults to "Main". */
   label?: string;
   /** Control shown beside Settings in the pinned footer, e.g. the collapse toggle. */
   footerAction?: ReactNode;
@@ -67,9 +69,10 @@ export function SidebarNav({
   courses,
   collapsed = false,
   onNavigate,
-  label = "Main",
+  label,
   footerAction,
 }: SidebarNavProps) {
+  const t = useT();
   const pathname = usePathname();
   const coursesLabelId = useId();
   const current = activeHref(pathname, [
@@ -80,14 +83,14 @@ export function SidebarNav({
   const shared = { showTitle: collapsed, onNavigate };
 
   return (
-    <nav aria-label={label} className="flex min-h-0 flex-1 flex-col">
+    <nav aria-label={label ?? t("nav.main")} className="flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 pt-2 pb-3">
         <ul className="space-y-0.5">
           {PRIMARY_NAV.map(({ href, label: itemLabel, icon: Icon }) => (
             <li key={href}>
               <NavLink
                 href={href}
-                label={itemLabel}
+                label={navLabel(t, href, itemLabel)}
                 icon={<Icon aria-hidden="true" strokeWidth={1.75} />}
                 active={current === href}
                 {...shared}
@@ -101,7 +104,7 @@ export function SidebarNav({
             id={coursesLabelId}
             className="px-2.5 pb-1.5 text-[12px] font-medium text-fg-subtle rail:sr-only"
           >
-            Courses
+            {t("nav.coursesHeading")}
           </p>
           <div aria-hidden="true" className="mx-2 mb-3 hidden h-px bg-border rail:block" />
           <ul aria-labelledby={coursesLabelId} className="space-y-0.5">
@@ -128,13 +131,14 @@ export function SidebarNav({
           <li>
             <NavLink
               href={SETTINGS_NAV.href}
-              label={SETTINGS_NAV.label}
+              label={navLabel(t, SETTINGS_NAV.href, SETTINGS_NAV.label)}
               icon={<SETTINGS_NAV.icon aria-hidden="true" strokeWidth={1.75} />}
               active={current === SETTINGS_NAV.href}
               {...shared}
             />
           </li>
         </ul>
+        <LanguageToggle className="rail:hidden" />
         {footerAction}
       </div>
     </nav>
