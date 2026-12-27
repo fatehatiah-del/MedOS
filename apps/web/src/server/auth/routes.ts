@@ -23,12 +23,24 @@ export const AUTH_COOKIE_PREFIX = "medos";
 
 const PUBLIC_PAGES: readonly string[] = [WELCOME_PATH, LOGIN_PATH, SIGNUP_PATH];
 
+/**
+ * The offline-app files: the web app manifest, the service worker and the page
+ * it shows offline. None holds study content; the browser fetches the manifest
+ * without cookies, and the service worker must install before sign-in.
+ */
+export const OFFLINE_APP_FILES: readonly string[] = [
+  "/manifest.webmanifest",
+  "/sw.js",
+  "/offline.html",
+];
+
 /** The calendar feed for Apple/Google Calendar subscriptions: /api/calendar/<32 hex token>[.ics]. The token is the credential. */
 export const CALENDAR_FEED_TOKEN = /^[0-9a-f]{32}$/;
 const CALENDAR_FEED_PATH = /^\/api\/calendar\/[0-9a-f]{32}(?:\.ics)?$/;
 
 export function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PAGES.includes(pathname)) return true;
+  if (OFFLINE_APP_FILES.includes(pathname)) return true;
   if (pathname.startsWith(WELCOME_ASSETS_PREFIX)) return true;
   if (pathname.startsWith(BRAND_ASSETS_PREFIX)) return true;
   if (CALENDAR_FEED_PATH.test(pathname)) return true;

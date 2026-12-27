@@ -6,6 +6,8 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
+import { OfflineIndicator } from "@/components/pwa/offline-indicator";
+import { ServiceWorkerRegistration } from "@/components/pwa/service-worker";
 import { BOOT_SCRIPT } from "@/components/theme/theme-config";
 import { ThemeWatcher } from "@/components/theme/theme-watcher";
 import { env } from "@/env";
@@ -53,6 +55,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body suppressHydrationWarning>
         {children}
         <ThemeWatcher />
+        <OfflineIndicator />
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );
