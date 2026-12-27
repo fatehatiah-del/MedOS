@@ -8,6 +8,11 @@ material, and flashcard review stays one course at a time.
 | `/smart-study`     | What to revise next, the 14-day review forecast, your target recall. |
 | `/search/clinical` | Every study item, searched as you type and filtered by facets.       |
 
+`/smart-study?course=<slug>&topic=<topic>` (or `&lecture=<id>`) narrows the queue to one weak area;
+the [Readiness](readiness.md) dashboard's Drill links open it this way. Topics are compared ignoring
+case and spacing, a lecture filter keeps the lecture and topics drawn only from it, and **Show
+everything** clears the filter (`apps/web/src/features/smart-study/filter.ts`).
+
 ## FSRS: memory, retention and forecast (`packages/fsrs`)
 
 MedOS schedules with FSRS through `ts-fsrs` 5.4 (FSRS-6 parameters, no fuzz). FSRS-4.5 and FSRS-5
@@ -61,13 +66,13 @@ The browser searches it on every keystroke without a request.
 - **Facets**: course, type, organ system, mastery, difficulty, language, bookmarked. Within a facet
   any chosen value matches; across facets all must. Counts show what each value would add.
 
-| Facet        | Source                                                                                                                                                                                                                              |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Organ system | Keyword beginnings in the item's text, English and German (`CLINICAL_SYSTEMS`). A search aid, not a clinical classification. Items may have several or none.                                                                        |
-| Language     | English and German function words; for German also umlauts, ß and endings such as -ung.                                                                                                                                             |
-| Difficulty   | Cards: FSRS difficulty (< 4 easy, < 7 medium). MCQ: your share correct (≥ 80 % easy, ≥ 50 % medium). Question Bank: your latest rating. Study Guide: none.                                                                          |
-| Mastery      | Cards: new; learning steps; review below 80 % recall now = shaky; stable ≥ 21 days = mastered. MCQ: last answer wrong = shaky; ≥ 2 right at ≥ 80 % = mastered. Question Bank: Again/Hard = shaky, Good = learning, Easy = mastered. |
-| Bookmarked   | Study Guide sections you bookmarked. MCQs, Question Bank items and cards have no bookmarks.                                                                                                                                         |
+| Facet        | Source                                                                                                                                                                                                                                                          |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organ system | Keyword beginnings in the item's text, English and German (`CLINICAL_SYSTEMS` in `organ-systems.ts`, which rolls each facet up to a grouped system with `CLINICAL_SYSTEM_GROUPS`). A search aid, not a clinical classification. Items may have several or none. |
+| Language     | English and German function words; for German also umlauts, ß and endings such as -ung.                                                                                                                                                                         |
+| Difficulty   | Cards: FSRS difficulty (< 4 easy, < 7 medium). MCQ: your share correct (≥ 80 % easy, ≥ 50 % medium). Question Bank: your latest rating. Study Guide: none.                                                                                                      |
+| Mastery      | Cards: new; learning steps; review below 80 % recall now = shaky; stable ≥ 21 days = mastered. MCQ: last answer wrong = shaky; ≥ 2 right at ≥ 80 % = mastered. Question Bank: Again/Hard = shaky, Good = learning, Easy = mastered.                             |
+| Bookmarked   | Study Guide sections you bookmarked. MCQs, Question Bank items and cards have no bookmarks.                                                                                                                                                                     |
 
 ## Not yet
 

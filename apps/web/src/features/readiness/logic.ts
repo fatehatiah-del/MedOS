@@ -10,7 +10,7 @@ import {
   readinessOf,
 } from "@medos/study-engine";
 
-import { lectureHref } from "@/features/courses/progress";
+import { smartStudyHref } from "@/features/smart-study/filter";
 
 /*
  * The readiness dashboard's view, built from the user's own data: the
@@ -50,7 +50,7 @@ export interface DrillLink {
   course: CourseLink | null;
   /** First piece of evidence, shown beside the link. */
   reason: string;
-  /** Where to practise it: the lecture when there is one, else the course's flashcards. */
+  /** Smart Study, filtered to the weak area's course and its topic or lecture. */
   href: string;
   action: string;
 }
@@ -88,16 +88,29 @@ export function totalCounts(courses: readonly ReadinessCourse[]): Counts {
   return total;
 }
 
-/** Where to drill a weak area, and what to call the link. */
+/**
+ * Where to drill a weak area, and what to call the link: Smart Study,
+ * filtered to the course and to the weak topic, or to the lecture for weak
+ * lectures and marked concepts. A concept without a lecture opens the course.
+ */
 export function drillTarget(
-  weakness: Pick<Weakness, "kind" | "lectureId">,
+  weakness: Pick<Weakness, "kind" | "label" | "lectureId">,
   course: CourseLink | undefined,
 ): { href: string; action: string } | null {
   if (!course) return null;
-  if (weakness.lectureId) {
-    return { href: lectureHref(course.slug, weakness.lectureId), action: "Drill lecture" };
+  if (weakness.kind === "topic") {
+    return {
+      href: smartStudyHref({ course: course.slug, topic: weakness.label }),
+      action: "Drill topic",
+    };
   }
-  return { href: `/flashcards/${course.slug}/review`, action: "Review flashcards" };
+  if (weakness.lectureId) {
+    return {
+      href: smartStudyHref({ course: course.slug, lecture: weakness.lectureId }),
+      action: "Drill lecture",
+    };
+  }
+  return { href: smartStudyHref({ course: course.slug }), action: "Drill course" };
 }
 
 export function buildReadinessView(

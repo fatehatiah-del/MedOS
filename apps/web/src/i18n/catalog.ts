@@ -40,6 +40,28 @@ const en = {
   "nav.close": "Close navigation",
   "nav.title": "Navigation",
 
+  // Pages reached from inside another page
+  "page.imageOcclusion": "Image Occlusion",
+  "page.clinicalSearch": "Clinical Search",
+  "page.importCheck": "Check a Deck File",
+
+  // Command palette (Ctrl+K)
+  "palette.open": "Open the command palette",
+  "palette.trigger": "Search or jump to",
+  "palette.title": "Command palette",
+  "palette.description": "Go to any page or course, or search your study material.",
+  "palette.inputLabel": "Page, course or search term",
+  "palette.placeholder": "Type a page, course or search term",
+  "palette.listLabel": "Commands",
+  "palette.group.pages": "Pages",
+  "palette.group.courses": "Courses",
+  "palette.group.search": "Search",
+  "palette.searchFor": "Search study material for “{query}”",
+  "palette.count.one": "1 command",
+  "palette.count.other": "{count} commands",
+  "palette.keys": "↑ ↓ to move, Enter to open, Esc to close",
+  "palette.close": "Close the command palette",
+
   // Language toggle
   "language.label": "Interface language",
   "language.en": "English",
@@ -185,6 +207,26 @@ const de: Messages = {
   "nav.open": "Navigation öffnen",
   "nav.close": "Navigation schließen",
   "nav.title": "Navigation",
+
+  "page.imageOcclusion": "Bildverdeckung",
+  "page.clinicalSearch": "Klinische Suche",
+  "page.importCheck": "Deckdatei prüfen",
+
+  "palette.open": "Befehlspalette öffnen",
+  "palette.trigger": "Suchen oder springen zu",
+  "palette.title": "Befehlspalette",
+  "palette.description": "Öffne eine Seite oder einen Kurs oder durchsuche dein Lernmaterial.",
+  "palette.inputLabel": "Seite, Kurs oder Suchbegriff",
+  "palette.placeholder": "Seite, Kurs oder Suchbegriff eingeben",
+  "palette.listLabel": "Befehle",
+  "palette.group.pages": "Seiten",
+  "palette.group.courses": "Kurse",
+  "palette.group.search": "Suche",
+  "palette.searchFor": "Lernmaterial nach „{query}“ durchsuchen",
+  "palette.count.one": "1 Befehl",
+  "palette.count.other": "{count} Befehle",
+  "palette.keys": "↑ ↓ zum Wechseln, Enter zum Öffnen, Esc zum Schließen",
+  "palette.close": "Befehlspalette schließen",
 
   "language.label": "Sprache der Oberfläche",
   "language.en": "English",

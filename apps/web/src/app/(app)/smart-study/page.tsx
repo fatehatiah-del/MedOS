@@ -4,18 +4,32 @@ import { Target } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import {
+  filterLabel,
+  filterQueue,
+  isFiltered,
+  parseSmartStudyFilter,
+  smartStudyHref,
+} from "@/features/smart-study/filter";
 import { RetentionForm } from "@/features/smart-study/retention-form";
 import { byCourse, forecastRows, percentLabel, queueLinks } from "@/features/smart-study/logic";
 import { getWorkspace } from "@/server/workspace";
 
 export const metadata: Metadata = { title: "Smart Study" };
 
+interface SmartStudyPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
 /**
  * What to revise next, from the user's own evidence: weak lectures and
  * topics ranked for exam review, the FSRS review forecast and the target
  * recall the cards are scheduled for. Review itself stays per course.
+ * `?course=&topic=&lecture=` narrows the queue to one weak area, as the
+ * Readiness dashboard's Drill links do.
  */
-export default async function SmartStudyPage() {
+export default async function SmartStudyPage({ searchParams }: SmartStudyPageProps) {
+  const filter = parseSmartStudyFilter(await searchParams);
   const { scope, semester } = await getWorkspace();
   const [courses, overview] = await Promise.all([
     scope.courses.list(),
@@ -24,7 +38,11 @@ export default async function SmartStudyPage() {
   const inSemester = new Set(
     courses.filter((course) => course.semesterId === semester.id).map((course) => course.id),
   );
-  const queue = overview.queue.filter((entry) => inSemester.has(entry.courseId)).slice(0, 30);
+  const filtered = isFiltered(filter);
+  const queue = filterQueue(
+    overview.queue.filter((entry) => inSemester.has(entry.courseId)),
+    filter,
+  ).slice(0, 30);
   const courseForecasts = overview.courseForecasts.filter((row) => inSemester.has(row.course.id));
   const { forecast } = overview;
   const rows = forecastRows(forecast, CURRENT_SEMESTER.timeZone);
@@ -41,7 +59,24 @@ export default async function SmartStudyPage() {
         title="What to revise next"
         aside={queue.length > 0 ? `${queue.length} items` : null}
       >
-        {queue.length === 0 ? (
+        {filtered ? (
+          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px] text-fg-muted">
+            <span>
+              Showing only{" "}
+              <span className="font-medium text-fg">{filterLabel(filter, courses, queue)}</span>
+            </span>
+            <Link href={smartStudyHref()} className="text-accent hover:underline">
+              Show everything
+            </Link>
+          </p>
+        ) : null}
+        {queue.length === 0 && filtered ? (
+          <EmptyState
+            icon={<Target />}
+            title="Nothing to revise here right now"
+            description="This area has no overdue or fading cards and no weak MCQ topic in the queue at the moment. Show everything to see the rest of the queue."
+          />
+        ) : queue.length === 0 ? (
           <EmptyState
             icon={<Target />}
             title="Nothing stands out yet"

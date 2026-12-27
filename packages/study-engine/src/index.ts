@@ -5,3 +5,4 @@ export * from "./analytics";
 export * from "./smart-queue";
 export * from "./clinical-search";
 export * from "./readiness";
+export * from "./organ-systems";

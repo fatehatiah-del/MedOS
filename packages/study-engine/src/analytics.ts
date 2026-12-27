@@ -1,5 +1,6 @@
 import { type IsoDate, addDays, daysBetween, zonedDate } from "@medos/shared";
 
+import { type SystemLabel, UNCLASSIFIED, organSystemOf } from "./organ-systems";
 import { type Streak, streakOf } from "./progress";
 
 /*
@@ -128,173 +129,14 @@ export function reviewForecast(
 
 /* ----------------------------------------------------------------- mastery */
 
-export const ORGAN_SYSTEMS = [
-  "Cardiovascular",
-  "Respiratory",
-  "Renal and urinary",
-  "Gastrointestinal and hepatobiliary",
-  "Endocrine and metabolic",
-  "Nervous system",
-  "Blood and immune system",
-  "Musculoskeletal and skin",
-  "Reproductive",
-] as const;
-export type OrganSystem = (typeof ORGAN_SYSTEMS)[number];
-export const UNCLASSIFIED = "General and unclassified";
-export type SystemLabel = OrganSystem | typeof UNCLASSIFIED;
-
-/**
- * Keyword stems per organ system, matched at the start of a word in the
- * topic name, case-insensitively. The first system that matches wins, in
- * this order. A topic that matches none is "General and unclassified".
- */
-export const ORGAN_SYSTEM_KEYWORDS: Readonly<Record<OrganSystem, readonly string[]>> = {
-  Cardiovascular: [
-    "cardi",
-    "heart",
-    "coronar",
-    "myocard",
-    "endocard",
-    "pericard",
-    "arrhythm",
-    "angina",
-    "hypertens",
-    "antihypertens",
-    "atheroscl",
-    "vascul",
-    "vasculitis",
-    "aort",
-    "valv",
-    "anticoagul",
-    "antiarrhythm",
-  ],
-  Respiratory: [
-    "respirat",
-    "lung",
-    "pulmon",
-    "pneumon",
-    "asthma",
-    "copd",
-    "bronch",
-    "pleura",
-    "tubercul",
-    "airway",
-  ],
-  "Renal and urinary": [
-    "renal",
-    "kidney",
-    "nephr",
-    "glomerul",
-    "urinar",
-    "urin",
-    "diuret",
-    "bladder",
-  ],
-  "Gastrointestinal and hepatobiliary": [
-    "gastr",
-    "intestin",
-    "bowel",
-    "colon",
-    "colitis",
-    "oesophag",
-    "esophag",
-    "liver",
-    "hepat",
-    "biliar",
-    "gall",
-    "pancrea",
-    "peptic",
-    "crohn",
-    "diarrh",
-  ],
-  "Endocrine and metabolic": [
-    "endocrin",
-    "diabet",
-    "insulin",
-    "thyro",
-    "adrenal",
-    "pituitar",
-    "cortico",
-    "hormon",
-    "metabol",
-    "obesity",
-    "lipid",
-  ],
-  "Nervous system": [
-    "neur",
-    "brain",
-    "cereb",
-    "cns",
-    "spinal",
-    "epilep",
-    "seizure",
-    "stroke",
-    "dementia",
-    "parkinson",
-    "mening",
-    "autonomic",
-    "cholinerg",
-    "adrenerg",
-    "anaesthe",
-    "anesthe",
-    "analges",
-    "opioid",
-    "antidepress",
-    "antipsychot",
-  ],
-  "Blood and immune system": [
-    "haemat",
-    "hemat",
-    "anaemi",
-    "anemi",
-    "blood",
-    "leuk",
-    "lymph",
-    "coagul",
-    "thromb",
-    "platelet",
-    "immun",
-    "hypersensitiv",
-    "autoimmun",
-    "transplant",
-  ],
-  "Musculoskeletal and skin": [
-    "musculo",
-    "bone",
-    "osteo",
-    "joint",
-    "arthr",
-    "muscle",
-    "skin",
-    "dermat",
-    "gout",
-  ],
-  Reproductive: [
-    "reproduct",
-    "pregnan",
-    "obstet",
-    "gynae",
-    "gyne",
-    "uter",
-    "ovar",
-    "testic",
-    "testes",
-    "prostat",
-    "breast",
-    "contracept",
-  ],
-};
-
-const SYSTEM_PATTERNS = ORGAN_SYSTEMS.map((system) => ({
-  system,
-  pattern: new RegExp(`(?:^|[^a-z])(?:${ORGAN_SYSTEM_KEYWORDS[system].join("|")})`, "i"),
-}));
-
-/** The organ system a topic name belongs to, by the keyword rules. */
-export function organSystemOf(topic: string): SystemLabel {
-  const name = topic.normalize("NFKD").toLowerCase();
-  return SYSTEM_PATTERNS.find(({ pattern }) => pattern.test(name))?.system ?? UNCLASSIFIED;
-}
+export {
+  ORGAN_SYSTEMS,
+  ORGAN_SYSTEM_KEYWORDS,
+  type OrganSystem,
+  type SystemLabel,
+  UNCLASSIFIED,
+  organSystemOf,
+} from "./organ-systems";
 
 /** The thresholds behind each mastery band, shown to the user as they are. */
 export const MASTERY_RULES = {

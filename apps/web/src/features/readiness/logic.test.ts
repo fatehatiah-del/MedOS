@@ -103,19 +103,27 @@ describe("totalCounts", () => {
 describe("drillTarget", () => {
   const link = { id: "c1", slug: "pharmacology", shortName: "Pharm", colorToken: null };
 
-  it("drills a lecture when the weakness has one, else the course's flashcards", () => {
-    expect(drillTarget({ kind: "lecture", lectureId: "l1" }, link)).toEqual({
-      href: "/courses/pharmacology/lectures/l1",
+  it("opens Smart Study filtered to the weak topic, lecture or course", () => {
+    expect(drillTarget({ kind: "topic", label: "Beta blockers", lectureId: "l1" }, link)).toEqual({
+      href: "/smart-study?course=pharmacology&topic=Beta+blockers",
+      action: "Drill topic",
+    });
+    expect(drillTarget({ kind: "lecture", label: "L1", lectureId: "l1" }, link)).toEqual({
+      href: "/smart-study?course=pharmacology&lecture=l1",
       action: "Drill lecture",
     });
-    expect(drillTarget({ kind: "concept", lectureId: null }, link)).toEqual({
-      href: "/flashcards/pharmacology/review",
-      action: "Review flashcards",
+    expect(drillTarget({ kind: "concept", label: "Receptor", lectureId: "l2" }, link)).toEqual({
+      href: "/smart-study?course=pharmacology&lecture=l2",
+      action: "Drill lecture",
+    });
+    expect(drillTarget({ kind: "concept", label: "Receptor", lectureId: null }, link)).toEqual({
+      href: "/smart-study?course=pharmacology",
+      action: "Drill course",
     });
   });
 
   it("has nothing to link outside the semester's courses", () => {
-    expect(drillTarget({ kind: "topic", lectureId: null }, undefined)).toBeNull();
+    expect(drillTarget({ kind: "topic", label: "x", lectureId: null }, undefined)).toBeNull();
   });
 });
 
@@ -165,8 +173,8 @@ describe("buildReadinessView", () => {
 
   it("links each weak area in the semester to where to drill it", () => {
     expect(view.drills.map((drill) => [drill.key, drill.action, drill.href])).toEqual([
-      ["a", "Review flashcards", "/flashcards/pharmacology/review"],
-      ["c", "Drill lecture", "/courses/pharmacology/lectures/l1"],
+      ["a", "Drill topic", "/smart-study?course=pharmacology&topic=Receptors"],
+      ["c", "Drill lecture", "/smart-study?course=pharmacology&lecture=l1"],
     ]);
     expect(view.drills[0]!.reason).toBe("MCQ accuracy: 25% (4 answers)");
   });
