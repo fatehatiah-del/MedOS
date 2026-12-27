@@ -12,6 +12,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CourseMark } from "@/components/course-mark";
+import { ClinicalAnalytics } from "@/features/analytics/clinical-analytics";
 import { campusToday } from "@/features/calendar/load";
 import { lectureHref } from "@/features/courses/progress";
 import { TileGrid, metricTiles } from "@/features/statistics/metric-tiles";
@@ -107,10 +108,11 @@ interface ViewProps {
 }
 
 async function SemesterView({ scope, courses: links, currentWeek: week }: ViewProps) {
-  const [stats, weaknesses, progress] = await Promise.all([
+  const [stats, weaknesses, progress, analytics] = await Promise.all([
     scope.statistics.semester(),
     scope.statistics.weaknesses(),
     scope.progress.summary(),
+    scope.analytics.study(),
   ]);
   return (
     <div className="space-y-12">
@@ -155,6 +157,8 @@ async function SemesterView({ scope, courses: links, currentWeek: week }: ViewPr
           label="Study time per week of the semester"
         />
       </Section>
+
+      {analytics ? <ClinicalAnalytics analytics={analytics} scopeLabel="all courses" /> : null}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-12 @4xl:grid-cols-[minmax(0,1fr)_300px] @4xl:gap-14">
         <Section title="Courses">
@@ -259,7 +263,10 @@ async function CourseView({
   currentWeek: week,
   today,
 }: ViewProps & { courseId: string }) {
-  const stats = await scope.statistics.course(courseId);
+  const [stats, analytics] = await Promise.all([
+    scope.statistics.course(courseId),
+    scope.analytics.study({ courseId }),
+  ]);
   if (!stats) notFound();
   const { course } = stats;
   return (
@@ -275,6 +282,8 @@ async function CourseView({
           label={`Study time per week, ${course.shortName}`}
         />
       </Section>
+
+      {analytics ? <ClinicalAnalytics analytics={analytics} scopeLabel={course.name} /> : null}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-12 @4xl:grid-cols-2 @4xl:gap-14">
         <Section title="Weak spots">

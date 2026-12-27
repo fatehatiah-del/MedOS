@@ -7,6 +7,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { AIAction } from "@/features/ai/ai-action";
 import { lectureHref } from "@/features/courses/progress";
 import { AddCard, CardList } from "@/features/flashcards/deck-manager";
+import { AnkiImportPanel } from "@/features/import/anki-import-panel";
 import {
   courseBySlug,
   flashcardsHref,
@@ -90,6 +91,10 @@ export default async function DeckPage({ params }: DeckPageProps) {
           configured={aiConfigured()}
           context={{ deckId: deck.deck.id }}
         />
+      </Section>
+
+      <Section title="Import cards">
+        <AnkiImportPanel deckId={deck.deck.id} />
       </Section>
 
       <Section title={`Cards (${cards.length})`}>

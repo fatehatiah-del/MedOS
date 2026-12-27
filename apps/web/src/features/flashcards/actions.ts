@@ -12,6 +12,7 @@ import {
   deleteCard,
   openLectureDeck,
   rateCard,
+  undoRating,
   updateCard,
 } from "./logic";
 
@@ -60,4 +61,9 @@ export async function addFlashcardFromStudyGuide(input: unknown) {
 export async function rateFlashcard(input: unknown) {
   const { scope } = await getWorkspace();
   return rateCard(scope, input);
+}
+
+export async function undoFlashcardRating(input: unknown) {
+  const { scope } = await getWorkspace();
+  return undoRating(scope, input);
 }
