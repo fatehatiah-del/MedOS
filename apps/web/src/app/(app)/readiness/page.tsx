@@ -4,10 +4,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CourseMark } from "@/components/course-mark";
-import { lectureHref } from "@/features/courses/progress";
 import { ActivityHeatmapView } from "@/features/readiness/activity-heatmap";
 import { buildReadinessView } from "@/features/readiness/logic";
 import { ReadinessBreakdown, ReadinessIndex } from "@/features/readiness/readiness-breakdown";
+import { smartStudyHref } from "@/features/smart-study/filter";
 import { getWorkspace } from "@/server/workspace";
 
 export const metadata: Metadata = { title: "Readiness" };
@@ -180,9 +180,9 @@ export default async function ReadinessPage() {
                         <span className="text-fg">{topic.topic}</span>
                         <span className="flex items-baseline gap-3 text-fg-muted tabular-nums">
                           {topic.accuracy}% · {topic.correct} of {topic.answered}
-                          {slug && topic.drillLectureId ? (
+                          {slug ? (
                             <Link
-                              href={lectureHref(slug, topic.drillLectureId)}
+                              href={smartStudyHref({ course: slug, topic: topic.topic })}
                               className="text-accent hover:underline"
                             >
                               Drill

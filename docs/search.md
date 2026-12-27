@@ -1,7 +1,8 @@
 # Search
 
 One search across the study environment (specification §26, BUILD_PLAN Phase 17), at `/search`
-or with **Ctrl+K** (⌘K) from anywhere.
+or from the [command palette](command-palette.md): **Ctrl+K** (⌘K) anywhere, type, and the last
+command searches the study material for what you typed.
 
 ## What it covers
 
@@ -22,8 +23,8 @@ words in the title, then matches in the text). Each shows its type, its course, 
 and the matched words highlighted. The query stays in the address (`/search?q=…`), so Back returns
 to the results.
 
-**Keyboard:** Ctrl+K focuses the field; ↓ moves into the results and between them, ↑ back to the
-field; Enter opens.
+**Keyboard:** ↓ moves from the field into the results and between them, ↑ back to the field; Enter
+opens. Ctrl+K opens the command palette here too.
 
 ## How
 

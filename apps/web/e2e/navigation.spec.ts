@@ -108,19 +108,21 @@ test.describe("mobile navigation", () => {
   });
 });
 
-test("Ctrl+K opens search and focuses the field", async ({ page, isMobile }) => {
+test("Ctrl+K opens the command palette and leads to search", async ({ page, isMobile }) => {
   test.skip(isMobile, "Keyboard shortcut is a desktop interaction.");
   await page.goto("/today");
   await page.keyboard.press("Control+k");
-  await expect(page).toHaveURL(/\/search$/);
-  const field = page.getByRole("searchbox", { name: "Search your study library" });
-  await expect(field).toBeFocused();
+  const palette = page.getByRole("dialog", { name: "Command palette" });
+  const command = palette.getByRole("combobox", { name: "Page, course or search term" });
+  await expect(command).toBeFocused();
 
-  await field.fill("GPCR");
-  await expect(page.getByRole("heading", { name: "No results for “GPCR”" })).toBeVisible();
+  await command.fill("readiness");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/readiness$/);
 
-  await page.getByRole("heading", { level: 1 }).click();
-  await expect(field).not.toBeFocused();
   await page.keyboard.press("Control+k");
-  await expect(field).toBeFocused();
+  await command.fill("GPCR");
+  await page.getByRole("option", { name: "Search study material for “GPCR”" }).click();
+  await expect(page).toHaveURL(/\/search\?q=GPCR$/);
+  await expect(page.getByRole("heading", { name: "No results for “GPCR”" })).toBeVisible();
 });

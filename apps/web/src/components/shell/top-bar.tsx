@@ -4,6 +4,7 @@ import { ThemeMenu } from "@/components/theme/theme-menu";
 import type { NavCourse } from "@/config/navigation";
 import { AskAI } from "@/features/ai/ask-ai";
 import { ClinicalReference } from "@/features/clinical-reference/clinical-reference";
+import { CommandPalette } from "@/features/command-palette/command-palette";
 import { TimerPill } from "@/features/timer/timer-pill";
 import { getAIProvider } from "@/server/ai";
 import { getCurrentUser } from "@/server/session";
@@ -11,7 +12,6 @@ import { getCurrentUser } from "@/server/session";
 import { AccountMenu } from "./account-menu";
 import { Brand } from "./brand";
 import { MobileNav } from "./mobile-nav";
-import { SearchTrigger } from "./search-trigger";
 
 export async function TopBar({ courses }: { courses: readonly NavCourse[] }) {
   // Display only. Access is decided by each page, not by this component.
@@ -26,7 +26,7 @@ export async function TopBar({ courses }: { courses: readonly NavCourse[] }) {
       </div>
 
       <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:flex-1 lg:justify-between">
-        <SearchTrigger />
+        <CommandPalette courses={courses} />
         <div className="flex items-center gap-2">
           {user ? <ClinicalReference /> : null}
           {user ? <AskAI configured={ai.configured} providerLabel={ai.label} /> : null}

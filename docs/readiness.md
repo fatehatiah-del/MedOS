@@ -40,21 +40,27 @@ showing every component, its counts and its rule.
 
 ## Drilling a weak area
 
-- A weak lecture, or a weak topic that belongs to one lecture, links to that lecture, where its MCQ,
-  Question Bank and flashcards are.
-- A weak topic across lectures, or a concept you marked difficult, links to the course's flashcard
-  review.
-- In **By organ system**, each topic links to the lecture with the most wrong answers on it.
+Every Drill link opens [Smart Study](smart-study.md) narrowed to that weak area, so its queue shows
+only what the area needs, with links on to the cards and the lecture:
+
+- A weak topic: `/smart-study?course=<slug>&topic=<topic>` (**Drill topic**).
+- A weak lecture, or a marked concept that belongs to one lecture:
+  `/smart-study?course=<slug>&lecture=<id>` (**Drill lecture**).
+- A marked concept without a lecture: `/smart-study?course=<slug>` (**Drill course**).
+- In **By organ system**, each topic with wrong answers links to Smart Study for that topic, in the
+  course of the lecture with the most wrong answers on it.
 
 ## Organ systems
 
 Topics are matched to organ systems by keyword stems at the start of a word in the quiz's own topic
-name; a topic that matches none is "General and unclassified". The list and stems are the same as
-the clinical analytics in the open analytics change (PR #5); once both are merged, the readiness
-module should use that module's `organSystemOf` instead of its own copy.
+name; a topic that matches none is "General and unclassified". The systems and stems are the shared
+taxonomy in `packages/study-engine/src/organ-systems.ts` (`ORGAN_SYSTEMS`, `organSystemOf`), the same
+one the statistics use. `READINESS_SYSTEMS`, `UNCLASSIFIED_SYSTEM` and `readinessSystemOf` remain as
+deprecated aliases of those names.
 
 ## Code
 
-- Rules: `packages/study-engine/src/readiness.ts` (heatmap, organ systems, readiness index).
+- Rules: `packages/study-engine/src/readiness.ts` (heatmap, readiness index) and
+  `packages/study-engine/src/organ-systems.ts` (organ systems).
 - Data: `packages/database/src/access/readiness.ts` (`scope.readiness.overview()`), read-only.
 - Screen: `apps/web/src/app/(app)/readiness/page.tsx`, `apps/web/src/features/readiness/`.

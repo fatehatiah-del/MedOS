@@ -107,7 +107,7 @@ What exists today:
   then entirely yours to reorder, resize, postpone, add to or clear;
 - statistics at semester, course and lecture level from your real activity, and weak spots listed
   with the exact evidence behind them (no mastery scores), including concepts you mark difficult;
-- search (Ctrl+K) across courses, lectures, Study Guide sections, MCQs, Question Bank items,
+- a command palette (Ctrl+K) for every page and course, and search across courses, lectures, Study Guide sections, MCQs, Question Bank items,
   flashcards, notes and bookmarks, each result opening at its source;
 - restrained progress: a study streak, a weekly target from your own study time, questions
   answered, flashcards mastered, retention and course completion. No badges or points;

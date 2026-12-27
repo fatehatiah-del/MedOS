@@ -1,5 +1,7 @@
 import { type IsoDate, addDays, daysBetween, zonedDate } from "@medos/shared";
 
+import { ORGAN_SYSTEMS, type SystemLabel, UNCLASSIFIED, organSystemOf } from "./organ-systems";
+
 /*
  * Study readiness: the measures behind the /readiness dashboard. Every input
  * is the user's own recorded activity; nothing is estimated.
@@ -126,162 +128,19 @@ export function activeDaysWithin(
 /* ------------------------------------------------------------ organ system */
 
 /*
- * The organ systems and keyword stems below are the same as in the clinical
- * analytics of the open "analytics, import and keyboard" change (PR #5), kept
- * under other names so both can be merged. Once both are in, this list should
- * be replaced by that module's `organSystemOf`.
+ * Readiness groups topics by the shared organ-system taxonomy
+ * (./organ-systems). These names are the ones readiness used before the
+ * taxonomy was unified, kept so existing imports keep working.
  */
-export const READINESS_SYSTEMS = [
-  "Cardiovascular",
-  "Respiratory",
-  "Renal and urinary",
-  "Gastrointestinal and hepatobiliary",
-  "Endocrine and metabolic",
-  "Nervous system",
-  "Blood and immune system",
-  "Musculoskeletal and skin",
-  "Reproductive",
-] as const;
-export type ReadinessSystem = (typeof READINESS_SYSTEMS)[number] | "General and unclassified";
-export const UNCLASSIFIED_SYSTEM = "General and unclassified" satisfies ReadinessSystem;
 
-const SYSTEM_STEMS: Readonly<Record<(typeof READINESS_SYSTEMS)[number], readonly string[]>> = {
-  Cardiovascular: [
-    "cardi",
-    "heart",
-    "coronar",
-    "myocard",
-    "endocard",
-    "pericard",
-    "arrhythm",
-    "angina",
-    "hypertens",
-    "antihypertens",
-    "atheroscl",
-    "vascul",
-    "aort",
-    "valv",
-    "anticoagul",
-    "antiarrhythm",
-  ],
-  Respiratory: [
-    "respirat",
-    "lung",
-    "pulmon",
-    "pneumon",
-    "asthma",
-    "copd",
-    "bronch",
-    "pleura",
-    "tubercul",
-    "airway",
-  ],
-  "Renal and urinary": ["renal", "kidney", "nephr", "glomerul", "urin", "diuret", "bladder"],
-  "Gastrointestinal and hepatobiliary": [
-    "gastr",
-    "intestin",
-    "bowel",
-    "colon",
-    "colitis",
-    "oesophag",
-    "esophag",
-    "liver",
-    "hepat",
-    "biliar",
-    "gall",
-    "pancrea",
-    "peptic",
-    "crohn",
-    "diarrh",
-  ],
-  "Endocrine and metabolic": [
-    "endocrin",
-    "diabet",
-    "insulin",
-    "thyro",
-    "adrenal",
-    "pituitar",
-    "cortico",
-    "hormon",
-    "metabol",
-    "obesity",
-    "lipid",
-  ],
-  "Nervous system": [
-    "neur",
-    "brain",
-    "cereb",
-    "cns",
-    "spinal",
-    "epilep",
-    "seizure",
-    "stroke",
-    "dementia",
-    "parkinson",
-    "mening",
-    "autonomic",
-    "cholinerg",
-    "adrenerg",
-    "anaesthe",
-    "anesthe",
-    "analges",
-    "opioid",
-    "antidepress",
-    "antipsychot",
-  ],
-  "Blood and immune system": [
-    "haemat",
-    "hemat",
-    "anaemi",
-    "anemi",
-    "blood",
-    "leuk",
-    "lymph",
-    "coagul",
-    "thromb",
-    "platelet",
-    "immun",
-    "hypersensitiv",
-    "autoimmun",
-    "transplant",
-  ],
-  "Musculoskeletal and skin": [
-    "musculo",
-    "bone",
-    "osteo",
-    "joint",
-    "arthr",
-    "muscle",
-    "skin",
-    "dermat",
-    "gout",
-  ],
-  Reproductive: [
-    "reproduct",
-    "pregnan",
-    "obstet",
-    "gynae",
-    "gyne",
-    "uter",
-    "ovar",
-    "testic",
-    "testes",
-    "prostat",
-    "breast",
-    "contracept",
-  ],
-};
-
-const SYSTEM_PATTERNS = READINESS_SYSTEMS.map((system) => ({
-  system,
-  pattern: new RegExp(`(?:^|[^a-z])(?:${SYSTEM_STEMS[system].join("|")})`, "i"),
-}));
-
-/** The organ system a topic name belongs to: the first whose stem starts a word in it. */
-export function readinessSystemOf(topic: string): ReadinessSystem {
-  const name = topic.normalize("NFKD").toLowerCase();
-  return SYSTEM_PATTERNS.find(({ pattern }) => pattern.test(name))?.system ?? UNCLASSIFIED_SYSTEM;
-}
+/** @deprecated Use `ORGAN_SYSTEMS`. */
+export const READINESS_SYSTEMS = ORGAN_SYSTEMS;
+/** @deprecated Use `SystemLabel`. */
+export type ReadinessSystem = SystemLabel;
+/** @deprecated Use `UNCLASSIFIED`. */
+export const UNCLASSIFIED_SYSTEM = UNCLASSIFIED;
+/** @deprecated Use `organSystemOf`. */
+export const readinessSystemOf = organSystemOf;
 
 /* ---------------------------------------------------------------- accuracy */
 

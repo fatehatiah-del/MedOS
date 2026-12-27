@@ -69,7 +69,8 @@ Below the weekly chart, at semester and course level (`scope.analytics.study()`,
 - **Review forecast**: introduced cards falling due on each of the next 14 days; cards already due
   count today. New cards are not included.
 - **Mastery by organ system**: MCQ answers by topic, grouped by organ system from keywords in the
-  quiz's own topic names (`ORGAN_SYSTEM_KEYWORDS`; no match is "General and unclassified"). Each
+  quiz's own topic names (`ORGAN_SYSTEM_KEYWORDS` in `study-engine/src/organ-systems.ts`, the one
+  taxonomy shared with readiness and clinical search; no match is "General and unclassified"). Each
   topic and system gets a band from stated thresholds (`MASTERY_RULES`): too few answers (under 5),
   weak (under 70%), secure (85% or more over at least 10), developing otherwise. The answers behind
   each band are shown; there is still no score.
