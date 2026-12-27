@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { NewDeck } from "@/features/flashcards/deck-manager";
 import { deckHref, reviewHref } from "@/features/flashcards/load";
+import { ImageOcclusionLink } from "@/features/image-occlusion/study-link";
 import { getWorkspace } from "@/server/workspace";
 
 export const metadata: Metadata = { title: "Flashcards" };
@@ -41,6 +42,8 @@ export default async function FlashcardsPage() {
           </>
         ) : null}
       </Notice>
+
+      <ImageOcclusionLink />
 
       {semesterCourses.map((course) => {
         const own = decks.filter((deck) => deck.course.id === course.id);

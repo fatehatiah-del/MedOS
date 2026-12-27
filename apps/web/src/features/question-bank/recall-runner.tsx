@@ -13,6 +13,7 @@ import {
 } from "react";
 
 import { ReviewLaterToggle } from "@/features/review/review-later-toggle";
+import { useT } from "@/i18n/locale";
 import { Blocks, InlineContent } from "@/features/study-guide/content";
 
 import { rateRecall, revealQuestion } from "./actions";
@@ -45,6 +46,7 @@ export function RecallRunner({
   /** Keys of the questions marked Review Later. */
   reviewLater: readonly string[];
 }) {
+  const t = useT();
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState("");
@@ -121,12 +123,12 @@ export function RecallRunner({
   }, []);
 
   if (items.length === 0) {
-    return <p className="text-sm text-fg-muted">This question bank has no questions.</p>;
+    return <p className="text-sm text-fg-muted">{t("recall.empty")}</p>;
   }
 
   if (!item) {
-    const counts = RATINGS.map(({ rating, label }) => ({
-      label,
+    const counts = RATINGS.map(({ rating }) => ({
+      label: t(`rating.${rating}`),
       count: Object.values(ratings).filter((value) => value === rating).length,
     }));
     return (
@@ -135,10 +137,10 @@ export function RecallRunner({
         className="space-y-4 rounded-xl border border-border bg-surface p-6"
       >
         <h2 id="recall-done" className="font-display text-[1.3rem] font-semibold text-fg">
-          Session finished
+          {t("recall.finished")}
         </h2>
         <p className="text-sm text-fg-muted">
-          You rated {done} of {items.length} questions.
+          {t("recall.ratedOf", { done, total: items.length })}
         </p>
         <ul className="flex flex-wrap gap-2">
           {counts.map(({ label, count }) => (
@@ -148,7 +150,7 @@ export function RecallRunner({
           ))}
         </ul>
         <Button variant="primary" onClick={() => router.refresh()}>
-          Practise again
+          {t("recall.again")}
         </Button>
       </section>
     );
@@ -180,11 +182,11 @@ export function RecallRunner({
         <Progress
           value={done}
           max={items.length}
-          label="Questions rated this session"
-          valueText={`${done} of ${items.length} rated`}
+          label={t("recall.progressLabel")}
+          valueText={t("recall.progressValue", { done, total: items.length })}
         />
         <p className="text-[13px] text-fg-muted">
-          {done} of {items.length} rated this session
+          {t("recall.progress", { done, total: items.length })}
         </p>
       </div>
 
@@ -198,10 +200,10 @@ export function RecallRunner({
           tabIndex={-1}
           className="text-[13px] font-semibold text-fg-muted focus:outline-none"
         >
-          Question {item.number ?? index + 1}
+          {t("recall.question", { number: item.number ?? index + 1 })}
           <span className="font-normal text-fg-subtle">
             {" "}
-            · {index + 1} of {items.length} in this session
+            · {t("recall.position", { position: index + 1, total: items.length })}
           </span>
         </h2>
         <div className="text-[16px] leading-[1.65] text-fg">
@@ -210,7 +212,7 @@ export function RecallRunner({
 
         {item.choices.length > 0 ? (
           showChoices || revealed ? (
-            <ul className="space-y-1.5" aria-label="Options">
+            <ul className="space-y-1.5" aria-label={t("recall.options")}>
               {item.choices.map((choice) => (
                 <li
                   key={choice.label}
@@ -230,7 +232,7 @@ export function RecallRunner({
             </ul>
           ) : (
             <Button variant="secondary" size="sm" onClick={() => setShowChoices(true)}>
-              Show options ({item.choices.length})
+              {t("recall.showOptions", { count: item.choices.length })}
             </Button>
           )
         ) : null}
@@ -238,7 +240,8 @@ export function RecallRunner({
         {!revealed ? (
           <div className="space-y-2">
             <label htmlFor="recall-answer" className="block text-sm font-medium text-fg">
-              Your answer <span className="font-normal text-fg-subtle">(optional)</span>
+              {t("recall.yourAnswer")}{" "}
+              <span className="font-normal text-fg-subtle">{t("recall.optional")}</span>
             </label>
             <textarea
               id="recall-answer"
@@ -249,10 +252,10 @@ export function RecallRunner({
               className="block w-full resize-y rounded-lg border border-border-strong bg-surface px-3 py-2 text-[15px] leading-relaxed text-fg focus:border-accent focus:outline-none"
             />
             <p id="recall-answer-hint" className="text-[12.5px] text-fg-subtle">
-              Think it through, or type it. Ctrl+Enter reveals from here.
+              {t("recall.hint")}
             </p>
             <Button variant="primary" onClick={reveal} aria-disabled={pending || undefined}>
-              Reveal answer
+              {t("recall.reveal")}
             </Button>
           </div>
         ) : (
@@ -263,7 +266,7 @@ export function RecallRunner({
                 tabIndex={-1}
                 className="text-[12.5px] font-semibold text-fg-subtle focus:outline-none"
               >
-                Model answer
+                {t("recall.modelAnswer")}
               </h3>
               {answer?.status === "paired" ? (
                 <div className="space-y-3 rounded-lg border border-success/30 bg-success-soft/40 px-4 py-3 text-[15px] leading-relaxed text-fg">
@@ -284,16 +287,16 @@ export function RecallRunner({
                 </div>
               ) : (
                 <p className="rounded-lg bg-subtle px-4 py-3 text-sm text-fg-muted">
-                  The source gives no model answer for this question: {answer?.reason}
+                  {t("recall.noModelAnswer", { reason: answer?.reason ?? "" })}
                 </p>
               )}
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-[12.5px] font-semibold text-fg-subtle">Your answer</h3>
+              <h3 className="text-[12.5px] font-semibold text-fg-subtle">
+                {t("recall.yourAnswer")}
+              </h3>
               <p className="rounded-lg border border-border px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap text-fg">
-                {revealed.typed || (
-                  <span className="text-fg-subtle">You answered in your head.</span>
-                )}
+                {revealed.typed || <span className="text-fg-subtle">{t("recall.inHead")}</span>}
               </p>
             </div>
             <ReviewLaterToggle
@@ -312,10 +315,10 @@ export function RecallRunner({
             />
             <div role="group" aria-labelledby="recall-rate" className="space-y-2">
               <h3 id="recall-rate" className="text-sm font-semibold text-fg">
-                How well did you recall it?
+                {t("recall.rateHeading")}
               </h3>
               <div className="grid grid-cols-2 gap-2 @xl:grid-cols-4">
-                {RATINGS.map(({ rating, label, hint }, position) => (
+                {RATINGS.map(({ rating }, position) => (
                   <button
                     key={rating}
                     type="button"
@@ -331,9 +334,10 @@ export function RecallRunner({
                     )}
                   >
                     <span className="text-[14.5px] font-semibold text-fg">
-                      {label} <span className="font-normal text-fg-subtle">· {position + 1}</span>
+                      {t(`rating.${rating}`)}{" "}
+                      <span className="font-normal text-fg-subtle">· {position + 1}</span>
                     </span>
-                    <span className="text-[12px] text-fg-muted">{hint}</span>
+                    <span className="text-[12px] text-fg-muted">{t(`recall.hint.${rating}`)}</span>
                   </button>
                 ))}
               </div>
@@ -346,9 +350,7 @@ export function RecallRunner({
           </p>
         ) : null}
       </section>
-      <p className="text-[12.5px] text-fg-subtle">
-        Keys: Enter to reveal, then 1–4 to rate. Your ratings and answers are kept.
-      </p>
+      <p className="text-[12.5px] text-fg-subtle">{t("recall.keys")}</p>
     </div>
   );
 }
