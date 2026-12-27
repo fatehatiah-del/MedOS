@@ -2,6 +2,7 @@ import {
   CalendarDays,
   ChartNoAxesColumn,
   ClipboardCheck,
+  Gauge,
   Headphones,
   HeartPulse,
   Layers,
@@ -39,6 +40,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   { href: "/pattern-practice", label: "Pattern Practice", icon: HeartPulse },
   { href: "/search", label: "Search", icon: Search },
   { href: "/statistics", label: "Statistics", icon: ChartNoAxesColumn },
+  { href: "/readiness", label: "Readiness", icon: Gauge },
   { href: "/cases", label: "Clinical Cases", icon: ClipboardCheck },
 ];
 

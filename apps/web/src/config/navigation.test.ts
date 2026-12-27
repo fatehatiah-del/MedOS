@@ -26,6 +26,7 @@ describe("navigation", () => {
       "Pattern Practice",
       "Search",
       "Statistics",
+      "Readiness",
       "Clinical Cases",
     ]);
   });
