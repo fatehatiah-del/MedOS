@@ -34,9 +34,17 @@ export default async function QuestionBankPage() {
         title="Question Bank"
         description="Active recall: retrieve the answer yourself, then check it against the model answer."
         actions={
-          <Badge tone={banks.length > 0 ? "accent" : "outline"}>
-            {banks.length} {banks.length === 1 ? "bank" : "banks"}
-          </Badge>
+          <>
+            <Link
+              href="/import-check"
+              className="text-[13px] font-medium text-fg-muted underline-offset-2 hover:text-fg hover:underline"
+            >
+              Check a deck file
+            </Link>
+            <Badge tone={banks.length > 0 ? "accent" : "outline"}>
+              {banks.length} {banks.length === 1 ? "bank" : "banks"}
+            </Badge>
+          </>
         }
       />
 

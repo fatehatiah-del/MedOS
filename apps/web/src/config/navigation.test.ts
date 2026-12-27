@@ -21,6 +21,7 @@ describe("navigation", () => {
       "Flashcards",
       "Notebooks",
       "Podcasts",
+      "Pattern Practice",
       "Search",
       "Statistics",
     ]);
