@@ -66,7 +66,12 @@ export function toDeckCard(card: Flashcard, now: Date, href: string | undefined)
   };
 }
 
-export function toReviewCard(card: Flashcard, now: Date, href: string | undefined): ReviewCard {
+export function toReviewCard(
+  card: Flashcard,
+  now: Date,
+  href: string | undefined,
+  desiredRetention?: number,
+): ReviewCard {
   return {
     id: card.id,
     front: card.front,
@@ -84,6 +89,7 @@ export function toReviewCard(card: Flashcard, now: Date, href: string | undefine
         lastReview: card.lastReview,
       },
       now,
+      { desiredRetention },
     ),
     source: href ? { href } : null,
   };

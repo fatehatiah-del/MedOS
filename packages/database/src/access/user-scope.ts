@@ -13,6 +13,7 @@ import { createCalendarAccess } from "./calendar";
 import { createExportAccess } from "./export";
 import { createFlashcardTransferAccess } from "./flashcard-transfer";
 import { createFlashcardAccess } from "./flashcards";
+import { createFlashcardSettingsAccess } from "./flashcard-settings";
 import { createMcqAccess } from "./mcq";
 import { createNotebookAccess } from "./notebooks";
 import { createPlannerAccess } from "./planner";
@@ -21,7 +22,10 @@ import { createOriginalLectureAccess } from "./original-lectures";
 import { createQuestionBankAccess } from "./question-bank";
 import { createReviewAccess } from "./review";
 import { createSearchAccess } from "./search";
+import { createReadinessAccess } from "./readiness";
+import { createSmartStudyAccess } from "./smart-study";
 import { createStatisticsAccess } from "./statistics";
+import { createStudyCatalogAccess } from "./study-catalog";
 import { createStudyGuideAccess } from "./study-guides";
 import { createStudySessionAccess } from "./study-sessions";
 import { FIXTURE_LECTURE_PREFIX } from "../seed/development";
@@ -408,6 +412,15 @@ export function createUserScope(db: Database, userId: string) {
     /** Flashcard decks, cards and FSRS reviews, always within one course. */
     flashcards: createFlashcardAccess(db, userId),
 
+    /** Flashcard scheduling preferences: the desired retention FSRS schedules for. */
+    flashcardSettings: createFlashcardSettingsAccess(db, userId),
+
+    /** The review forecast and the weak-topic study queue, per course. */
+    smartStudy: createSmartStudyAccess(db, userId),
+
+    /** Every study item with its clinical search facets, for instant search in the browser. */
+    studyCatalog: createStudyCatalogAccess(db, userId),
+
     /** Review Later on questions, and every annotation of the user in one place. */
     review: createReviewAccess(db, userId),
 
@@ -428,6 +441,9 @@ export function createUserScope(db: Database, userId: string) {
 
     /** Clinical study analytics: review accuracy, mastery by organ system, streak, forecast. */
     analytics: createAnalyticsAccess(db, userId),
+
+    /** The readiness dashboard's counts and study events, from the user's own activity only. */
+    readiness: createReadinessAccess(db, userId),
 
     /** Search across courses, lectures, parsed material, flashcards, notes and bookmarks. */
     search: createSearchAccess(db, userId),

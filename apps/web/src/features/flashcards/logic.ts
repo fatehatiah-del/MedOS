@@ -81,12 +81,13 @@ export function startOfDay(now: Date, timeZone = CURRENT_SEMESTER.timeZone): Dat
   );
 }
 
-/** "10 min", "3 d" for each rating: when the card would come back. */
+/** "10 min", "3 d" for each rating: when the card would come back at the user's desired retention. */
 export function ratingIntervals(
   card: Parameters<typeof previewDue>[0],
   now: Date,
+  options: Parameters<typeof previewDue>[2] = {},
 ): Record<(typeof REVIEW_RATINGS)[number], string> {
-  const due = previewDue(card, now);
+  const due = previewDue(card, now, options);
   return {
     again: intervalLabel(now, due.again),
     hard: intervalLabel(now, due.hard),
@@ -208,6 +209,7 @@ export async function rateCard(
           lastReview: card.lastReview,
         },
         card.due,
+        { desiredRetention: result.desiredRetention },
       ),
     },
   };

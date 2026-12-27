@@ -1,7 +1,10 @@
 import {
+  Calculator,
+  CalendarClock,
   CalendarDays,
   ChartNoAxesColumn,
   ClipboardCheck,
+  Gauge,
   Headphones,
   HeartPulse,
   Layers,
@@ -15,6 +18,7 @@ import {
   Settings,
   Stethoscope,
   Sun,
+  Target,
 } from "lucide-react";
 
 export interface NavItem {
@@ -28,15 +32,19 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   { href: "/courses", label: "Courses", icon: LibraryBig },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/study-plan", label: "Study Plan", icon: ListChecks },
+  { href: "/exam-countdown", label: "Exam Countdown", icon: CalendarClock },
   { href: "/review", label: "Review", icon: RotateCcw },
   { href: "/question-bank", label: "Question Bank", icon: MessageCircleQuestionMark },
   { href: "/flashcards", label: "Flashcards", icon: Layers },
+  { href: "/smart-study", label: "Smart Study", icon: Target },
   { href: "/notebooks", label: "Notebooks", icon: NotebookPen },
   { href: "/clinical-reasoning", label: "Clinical Reasoning", icon: Stethoscope },
   { href: "/podcasts", label: "Podcasts", icon: Headphones },
   { href: "/pattern-practice", label: "Pattern Practice", icon: HeartPulse },
   { href: "/search", label: "Search", icon: Search },
   { href: "/statistics", label: "Statistics", icon: ChartNoAxesColumn },
+  { href: "/readiness", label: "Readiness", icon: Gauge },
+  { href: "/calculators", label: "Calculators", icon: Calculator },
   { href: "/cases", label: "Clinical Cases", icon: ClipboardCheck },
 ];
 

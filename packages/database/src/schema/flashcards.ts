@@ -159,6 +159,29 @@ export const flashcardReviews = pgTable(
   ],
 );
 
+/**
+ * The user's flashcard scheduling preferences. One row per user, created the
+ * first time they change one; without a row MedOS schedules for 90 % recall.
+ */
+export const flashcardSettings = pgTable(
+  "flashcard_settings",
+  {
+    id: id(),
+    userId: ownerId(),
+    /** The chance of recall to schedule reviews for (FSRS desired retention). */
+    desiredRetention: doublePrecision("desired_retention").notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    unique("flashcard_settings_user_unique").on(table.userId),
+    check(
+      "flashcard_settings_retention_range",
+      sql`${table.desiredRetention} between 0.7 and 0.97`,
+    ),
+  ],
+);
+
 export type FlashcardDeck = typeof flashcardDecks.$inferSelect;
 export type Flashcard = typeof flashcards.$inferSelect;
 export type FlashcardReview = typeof flashcardReviews.$inferSelect;
+export type FlashcardSettings = typeof flashcardSettings.$inferSelect;

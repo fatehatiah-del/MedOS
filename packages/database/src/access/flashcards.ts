@@ -20,6 +20,7 @@ import {
   resources,
   weeks,
 } from "../schema";
+import { desiredRetentionOf } from "./flashcard-settings";
 
 /*
  * Flashcards at the trusted boundary. Decks belong to one course; a review
@@ -480,16 +481,20 @@ export function createFlashcardAccess(db: Database, userId: string) {
         return { cards: [...due, ...fresh], due: due.length, newAvailable, newIntroducedToday };
       },
 
-      /** Rates a card: reschedules it with FSRS and records the review. */
+      /**
+       * Rates a card: reschedules it with FSRS for the user's desired
+       * retention and records the review.
+       */
       async rate(
         cardId: string,
         rating: ReviewRating,
         options: { now?: Date; durationMs?: number } = {},
-      ): Promise<{ card: Flashcard; review: FlashcardReview } | null> {
+      ): Promise<{ card: Flashcard; review: FlashcardReview; desiredRetention: number } | null> {
         const now = options.now ?? new Date();
         const card = await getCard(cardId);
         if (!card) return null;
-        const next = scheduleReview(scheduleOf(card), rating, now);
+        const desiredRetention = await desiredRetentionOf(db, userId);
+        const next = scheduleReview(scheduleOf(card), rating, now, { desiredRetention });
         return db.transaction(async (tx) => {
           const [updated] = await tx
             .update(flashcards)
@@ -523,7 +528,7 @@ export function createFlashcardAccess(db: Database, userId: string) {
               scheduledDaysAfter: next.scheduledDays,
             })
             .returning();
-          return updated && logged ? { card: updated, review: logged } : null;
+          return updated && logged ? { card: updated, review: logged, desiredRetention } : null;
         });
       },
 
@@ -559,13 +564,15 @@ export function createFlashcardAccess(db: Database, userId: string) {
           .orderBy(asc(flashcardReviews.reviewedAt), asc(flashcardReviews.createdAt));
         if (history.at(-1)?.id !== target.id) return { ok: false, reason: "not-latest" };
 
+        const desiredRetention = await desiredRetentionOf(db, userId);
+        const scheduleOptions = { desiredRetention };
         let replayed = newSchedule(card.createdAt);
         for (const earlier of history.slice(0, -1)) {
-          replayed = scheduleReview(replayed, earlier.rating, earlier.reviewedAt);
+          replayed = scheduleReview(replayed, earlier.rating, earlier.reviewedAt, scheduleOptions);
         }
         // The due date before the rating is recorded with it; FSRS does not read it.
         const before: CardSchedule = { ...replayed, due: target.dueBefore };
-        const again = scheduleReview(before, target.rating, target.reviewedAt);
+        const again = scheduleReview(before, target.rating, target.reviewedAt, scheduleOptions);
         const close = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
         const consistent =
           before.state === target.stateBefore &&

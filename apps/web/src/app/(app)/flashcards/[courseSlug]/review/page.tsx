@@ -49,8 +49,13 @@ export default async function ReviewPage({ params, searchParams }: ReviewPagePro
     dayStart: startOfDay(now),
   });
   if (!queue) notFound();
-  const hrefs = await sourceHrefs(scope, course.slug, queue.cards);
-  const cards = queue.cards.map((card) => toReviewCard(card, now, hrefs.get(card.id)));
+  const [hrefs, { desiredRetention }] = await Promise.all([
+    sourceHrefs(scope, course.slug, queue.cards),
+    scope.flashcardSettings.get(),
+  ]);
+  const cards = queue.cards.map((card) =>
+    toReviewCard(card, now, hrefs.get(card.id), desiredRetention),
+  );
   const reviewHref = (mode: "keyboard" | null) => {
     const params = new URLSearchParams();
     if (deckId) params.set("deck", deckId);

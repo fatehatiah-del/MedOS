@@ -41,23 +41,3 @@ export type SlideRef = z.infer<typeof slideRefSchema>;
 export type Inline = z.infer<typeof inlineSchema>;
 
 export const inlinesSchema = z.array(inlineSchema);
-
-/** The plain text of inline content, for search and comparisons. */
-export function plainText(inlines: readonly Inline[]): string {
-  return inlines
-    .map((inline) => {
-      switch (inline.type) {
-        case "text":
-        case "slide-ref":
-          return inline.text;
-        case "break":
-          return "\n";
-      }
-    })
-    .join("");
-}
-
-/** Plain text as inline content, without marks. Empty text yields no runs. */
-export function textInlines(text: string): Inline[] {
-  return text.length > 0 ? [{ type: "text", text }] : [];
-}
