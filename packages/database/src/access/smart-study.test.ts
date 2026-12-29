@@ -238,6 +238,7 @@ describe("smart study overview", () => {
     const { scope } = await createOwner();
     const overview = await scope.smartStudy.overview();
     expect(overview.queue).toEqual([]);
+    expect(overview.items).toEqual([]);
     expect(overview.courseForecasts).toEqual([]);
     expect(overview.forecast).toMatchObject({ overdue: 0, fresh: 0, averageRetrievability: null });
     expect(overview.forecast.days).toHaveLength(14);
@@ -316,6 +317,18 @@ describe("smart study overview", () => {
     expect(topic!.reasons.map((reason) => reason.text)).toContain("MCQ accuracy: 25% (4 answers)");
     expect(overview.queue.every((entry) => entry.courseId === owner.course.id)).toBe(true);
     expect((await owner.scope.smartStudy.overview({ now, limit: 1 })).queue).toHaveLength(1);
+
+    // The evidence behind the queue, for the weak-topic heatmap: the user's own items only.
+    expect(overview.items.map((item) => item.kind).sort()).toEqual(["lecture", "topic"]);
+    expect(overview.items.find((item) => item.kind === "lecture")!.cards).toMatchObject({
+      learnt: 4,
+      overdue: 2,
+      lapses: 3,
+    });
+    expect(overview.items.find((item) => item.kind === "topic")).toMatchObject({
+      label: "Cardiac drugs",
+      mcq: { answered: 4, correct: 1 },
+    });
   });
 
   it("raises the queue for a course with an exam close by", async () => {

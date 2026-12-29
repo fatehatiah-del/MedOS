@@ -91,6 +91,30 @@ settings (Anki 2.1.55 or later): tab-separated, HTML fields, the Basic note type
 Scheduling is not carried into Anki (it starts the cards as new); the full FSRS state and review log
 are in the JSON for a future two-way sync.
 
+## Anki package (.apkg), one deck
+
+Each deck page has **Export for Anki (.apkg)**: `GET /api/flashcards/decks/<deckId>/apkg`, the
+signed-in user's own deck only (401 signed out, 404 for any other deck), private and never cached.
+
+The package is a zip of `collection.anki2` (Anki's legacy collection, schema 11, which Anki 2.1
+and later import) and an empty `media` list. It brings its own note type, so nothing needs setting
+up in Anki first:
+
+- Note type **MedOS EN/DE**, fields `Front`, `Back`, `Front DE`, `Back DE`, `Source`. The card shows
+  the German field under the English one when it has text.
+- English and German: lines of a card side that start with `DE:` (or `Deutsch:`) go to the DE
+  field, lines starting `EN:` (or `English:`) to the main field, markers removed; an unmarked line
+  belongs with the line above. A side without any `DE:` line is copied unchanged, and a side that is
+  only German stays in the main field. Nothing is translated or dropped.
+- Deck `MedOS::<course>::<deck>`, tags and GUID as in the text export above, so a newer package
+  updates the same notes. The note type and deck ids are fixed, so re-importing reuses them.
+- Cards start as new in Anki; FSRS state and history stay in MedOS and the JSON export.
+
+There is no SQLite library in the dependencies, so `packages/export/src/sqlite-writer.ts` writes the
+database file itself (rowid tables, interior pages and overflow chains, no indexes), following the
+published SQLite file format. Its tests open every file it writes with SQLite (`node:sqlite`) and
+run `PRAGMA integrity_check`. An import into Anki itself has not been tested in CI.
+
 ## Import and restore
 
 Two ways back in, both for flashcards only, both safe to repeat:

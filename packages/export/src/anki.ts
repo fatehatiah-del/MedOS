@@ -26,7 +26,7 @@ const HEADER = [
 ];
 
 /** A field as HTML on one line: escaped, line breaks as <br>, no tabs. */
-function field(text: string): string {
+export function ankiField(text: string): string {
   return text
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -57,8 +57,8 @@ export function toAnkiText(snapshot: ExportSnapshot): string {
     .filter((card) => card.deletedAt === null)
     .map((card) =>
       [
-        field(card.front),
-        field(card.back),
+        ankiField(card.front),
+        ankiField(card.back),
         ["MedOS", deckPart(card.source.course), deckPart(card.deck)].join("::"),
         tags(card),
         card.id,

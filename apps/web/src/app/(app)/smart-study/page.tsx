@@ -1,4 +1,5 @@
 import { CURRENT_SEMESTER } from "@medos/shared";
+import { weakTopicHeatmap } from "@medos/study-engine";
 import { Badge, EmptyState, Notice, PageHeader, Section, Surface } from "@medos/ui";
 import { Target } from "lucide-react";
 import type { Metadata } from "next";
@@ -6,16 +7,30 @@ import Link from "next/link";
 
 import { RetentionForm } from "@/features/smart-study/retention-form";
 import { byCourse, forecastRows, percentLabel, queueLinks } from "@/features/smart-study/logic";
+import {
+  filterBySystem,
+  isSystemFiltered,
+  parseSystemFilter,
+} from "@/features/smart-study/system-filter";
+import { SystemFilterEmpty, SystemFilterNotice } from "@/features/smart-study/system-filter-notice";
+import { WeakTopicHeatmapView } from "@/features/weak-topic-heatmap/weak-topic-heatmap";
 import { getWorkspace } from "@/server/workspace";
 
 export const metadata: Metadata = { title: "Smart Study" };
+
+interface SmartStudyPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
 
 /**
  * What to revise next, from the user's own evidence: weak lectures and
  * topics ranked for exam review, the FSRS review forecast and the target
  * recall the cards are scheduled for. Review itself stays per course.
+ * Above the queue, the weak-topic heatmap; each of its cells opens this page
+ * narrowed to one course and organ system (`?course=&system=`).
  */
-export default async function SmartStudyPage() {
+export default async function SmartStudyPage({ searchParams }: SmartStudyPageProps) {
+  const filter = parseSystemFilter(await searchParams);
   const { scope, semester } = await getWorkspace();
   const [courses, overview] = await Promise.all([
     scope.courses.list(),
@@ -24,7 +39,16 @@ export default async function SmartStudyPage() {
   const inSemester = new Set(
     courses.filter((course) => course.semesterId === semester.id).map((course) => course.id),
   );
-  const queue = overview.queue.filter((entry) => inSemester.has(entry.courseId)).slice(0, 30);
+  const filtered = isSystemFiltered(filter);
+  const queue = filterBySystem(
+    overview.queue.filter((entry) => inSemester.has(entry.courseId)),
+    filter,
+  ).slice(0, 30);
+  const semesterCourses = courses.filter((course) => inSemester.has(course.id));
+  const heatmap = weakTopicHeatmap(
+    overview.items,
+    semesterCourses.map((course) => course.id),
+  );
   const courseForecasts = overview.courseForecasts.filter((row) => inSemester.has(row.course.id));
   const { forecast } = overview;
   const rows = forecastRows(forecast, CURRENT_SEMESTER.timeZone);
@@ -37,11 +61,29 @@ export default async function SmartStudyPage() {
         description="What to revise next, ranked from your own answers and flashcards, and what is coming up for review."
       />
 
+      {filtered ? null : (
+        <WeakTopicHeatmapView
+          heatmap={heatmap}
+          courses={semesterCourses.map(({ id, slug, shortName }) => ({ id, slug, shortName }))}
+        />
+      )}
+
       <Section
         title="What to revise next"
         aside={queue.length > 0 ? `${queue.length} items` : null}
       >
-        {queue.length === 0 ? (
+        {filtered ? (
+          <SystemFilterNotice
+            courseName={
+              semesterCourses.find((course) => course.slug === filter.course)?.shortName ??
+              filter.course
+            }
+            system={filter.system}
+          />
+        ) : null}
+        {queue.length === 0 && filtered ? (
+          <SystemFilterEmpty />
+        ) : queue.length === 0 ? (
           <EmptyState
             icon={<Target />}
             title="Nothing stands out yet"
