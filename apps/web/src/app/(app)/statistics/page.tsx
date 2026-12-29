@@ -17,6 +17,7 @@ import { campusToday } from "@/features/calendar/load";
 import { lectureHref } from "@/features/courses/progress";
 import { TileGrid, metricTiles } from "@/features/statistics/metric-tiles";
 import { MarkConceptForm, WeaknessList } from "@/features/statistics/weakness-list";
+import { StudyStreakCalendar } from "@/features/study-calendar/study-calendar";
 import { WeeklyChart } from "@/features/statistics/weekly-chart";
 import { getWorkspace } from "@/server/workspace";
 
@@ -107,7 +108,7 @@ interface ViewProps {
   today: IsoDate;
 }
 
-async function SemesterView({ scope, courses: links, currentWeek: week }: ViewProps) {
+async function SemesterView({ scope, courses: links, currentWeek: week, today }: ViewProps) {
   const [stats, weaknesses, progress, analytics] = await Promise.all([
     scope.statistics.semester(),
     scope.statistics.weaknesses(),
@@ -157,6 +158,8 @@ async function SemesterView({ scope, courses: links, currentWeek: week }: ViewPr
           label="Study time per week of the semester"
         />
       </Section>
+
+      <StudyStreakCalendar today={today} serverDays={progress.studyDays} />
 
       {analytics ? <ClinicalAnalytics analytics={analytics} scopeLabel="all courses" /> : null}
 

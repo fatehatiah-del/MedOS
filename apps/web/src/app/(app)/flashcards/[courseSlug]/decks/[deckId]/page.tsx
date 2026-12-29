@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { AIAction } from "@/features/ai/ai-action";
+import { AnkiExportLink } from "@/features/flashcards/anki-export-link";
 import { lectureHref } from "@/features/courses/progress";
 import { AddCard, CardList } from "@/features/flashcards/deck-manager";
 import { AnkiImportPanel } from "@/features/import/anki-import-panel";
@@ -68,6 +69,9 @@ export default async function DeckPage({ params }: DeckPageProps) {
               >
                 Snapshots
               </Link>
+              {deck.total > 0 ? (
+                <AnkiExportLink deckId={deck.deck.id} deckName={deck.deck.name} />
+              ) : null}
               {deck.total > 0 ? (
                 <Link
                   href={reviewHref(course.slug, deck.deck.id)}

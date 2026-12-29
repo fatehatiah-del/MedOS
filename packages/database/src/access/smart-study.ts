@@ -53,6 +53,8 @@ export interface SmartStudyOverview {
   forecast: ReviewForecast;
   courseForecasts: { course: SmartStudyCourse; forecast: ReviewForecast }[];
   queue: SmartQueueEntry[];
+  /** The evidence behind the queue: every lecture and MCQ topic item, admitted or not. */
+  items: QueueItemInput[];
 }
 
 /** The start instants of `count` days from the day of `now`, plus the end of the last. */
@@ -256,7 +258,7 @@ export function createSmartStudyAccess(db: Database, userId: string) {
         ];
       });
 
-      return { desiredRetention, forecast, courseForecasts, queue };
+      return { desiredRetention, forecast, courseForecasts, queue, items: [...items.values()] };
     },
   };
 }

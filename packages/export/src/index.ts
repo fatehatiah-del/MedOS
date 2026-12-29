@@ -1,7 +1,16 @@
 export * from "./snapshot";
 export { type Cell, csvField, toCsv, toCsvFiles } from "./csv";
 export { toMarkdown } from "./markdown";
-export { toAnkiText } from "./anki";
+export { ankiField, toAnkiText } from "./anki";
+export {
+  APKG_FIELDS,
+  APKG_NOTE_TYPE,
+  type ApkgCard,
+  type ApkgDeck,
+  type BilingualText,
+  buildApkg,
+  splitBilingual,
+} from "./apkg";
 export { EXPORT_KINDS, type ExportFile, type ExportKind, exportFile, toJson } from "./archive";
 export {
   type AnkiImport,

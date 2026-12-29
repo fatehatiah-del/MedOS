@@ -87,6 +87,12 @@ describe("progress", () => {
     expect(progress.streak).toEqual({ current: 2, best: 2, studiedToday: false });
     expect(progress.week).toMatchObject({ studiedMinutes: 12, daysStudied: 2 });
     expect(progress.studyMinutes).toBe(42);
+    // Per day, oldest first, for the study calendar; the 30-second session is left out.
+    expect(progress.studyDays).toEqual([
+      { date: "2026-10-02", minutes: 30 },
+      { date: "2026-10-05", minutes: 6 },
+      { date: "2026-10-06", minutes: 6 },
+    ]);
 
     await study(scope, "2026-10-07", 10);
     expect((await scope.progress.summary(NOW)).streak).toEqual({

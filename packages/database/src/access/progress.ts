@@ -39,6 +39,8 @@ export interface ProgressSummary {
   week: WeeklyTarget;
   /** Active study, all time, in minutes. */
   studyMinutes: number;
+  /** Minutes of finished timed study per campus day, oldest first; days under a minute left out. */
+  studyDays: { date: IsoDate; minutes: number }[];
   questions: {
     /** MCQ answers and Question Bank reveals, all time and since Monday. */
     total: number;
@@ -161,6 +163,10 @@ export function createProgressAccess(db: Database, userId: string) {
         streak: streakOf(studyDays, today),
         week: weeklyTarget(today, settings, minutesByDay),
         studyMinutes: [...minutesByDay.values()].reduce((total, minutes) => total + minutes, 0),
+        studyDays: [...minutesByDay]
+          .filter(([, minutes]) => minutes >= 1)
+          .map(([date, minutes]) => ({ date, minutes }))
+          .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
         questions: {
           total: (mcqAll?.n ?? 0) + (recallAll?.n ?? 0),
           thisWeek: (mcqWeek?.n ?? 0) + (recallWeek?.n ?? 0),
