@@ -6,7 +6,7 @@ import { ClinicalReasoning } from "./clinical-reasoning";
 import { isReasoningTool } from "./tools";
 
 describe("ClinicalReasoning", () => {
-  it("switches between the two tools", async () => {
+  it("switches between the tools", async () => {
     const user = userEvent.setup();
     render(<ClinicalReasoning />);
     expect(screen.getByRole("button", { name: "Check my reasoning" })).toBeVisible();
@@ -28,9 +28,20 @@ describe("ClinicalReasoning", () => {
     expect(screen.getByText(/Nur zum Lernen/)).toBeInTheDocument();
   });
 
-  it("recognises only the two tool names", () => {
+  it("opens the branching case simulator tab", async () => {
+    const user = userEvent.setup();
+    render(<ClinicalReasoning />);
+    await user.click(screen.getByRole("tab", { name: "Branching case simulator" }));
+    expect(screen.getByRole("button", { name: "Check answer" })).toBeVisible();
+    await user.click(screen.getByRole("radio", { name: "Deutsch" }));
+    expect(screen.getByRole("tab", { name: "Verzweigter Fallsimulator" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Antwort prüfen" })).toBeVisible();
+  });
+
+  it("recognises only the three tool names", () => {
     expect(isReasoningTool("ddx")).toBe(true);
     expect(isReasoningTool("osce")).toBe(true);
+    expect(isReasoningTool("simulator")).toBe(true);
     expect(isReasoningTool("calculators")).toBe(false);
     expect(isReasoningTool(undefined)).toBe(false);
   });
