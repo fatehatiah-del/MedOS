@@ -1,7 +1,8 @@
-# Clinical reasoning: differential diagnosis trainer and OSCE station
+# Clinical reasoning: differential diagnosis trainer, OSCE station and case simulator
 
-`/clinical-reasoning` holds two practice tools behind one page, with an English/German
-switch. `?tool=osce` opens the OSCE tab directly.
+`/clinical-reasoning` holds three practice tools behind one page, with an English/German
+switch. `?tool=osce` opens the OSCE tab directly and `?tool=simulator` opens the branching
+case simulator, described in [case-simulator.md](case-simulator.md).
 
 Code: `apps/web/src/features/clinical-reasoning/`.
 
